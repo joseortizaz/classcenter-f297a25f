@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useTenant } from "@/lib/tenant-context";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyRoles } from "@/lib/academic.functions";
-import { GraduationCap, LogOut, BookOpen, Users, MessagesSquare, HeartPulse, Shield, UserCog, School } from "lucide-react";
+import { GraduationCap, LogOut, BookOpen, Users, MessagesSquare, HeartPulse, Shield, UserCog, School, Wallet, Receipt } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard")({
@@ -45,9 +45,11 @@ function Dashboard() {
   const cards = [
     isAdmin && { to: "/admin", icon: Shield, title: "Administración", desc: "Usuarios, anuncios y contacto.", color: "primary" as const },
     isAdmin && { to: "/admin/academico", icon: School, title: "Gestión Académica", desc: "Períodos, asignaturas, clases y matrículas.", color: "primary" as const },
+    isAdmin && { to: "/admin/finanzas", icon: Wallet, title: "Finanzas", desc: "Conceptos, facturas y cobros.", color: "primary" as const },
     has("teacher") && { to: "/profesor", icon: BookOpen, title: "Mis Clases", desc: "Asistencia, tareas y calificaciones.", color: "primary" as const },
     has("student") && { to: "/estudiante", icon: GraduationCap, title: "Mi Panel Académico", desc: "Tareas, notas y asistencia.", color: "primary" as const },
     has("parent") && { to: "/padre", icon: Users, title: "Portal de Padres", desc: "Sigue el progreso de tus hijos.", color: "primary" as const },
+    (has("parent") || has("student")) && { to: "/mis-finanzas", icon: Receipt, title: "Mis Pagos", desc: "Estado de cuenta y facturas.", color: "primary" as const },
     has("psychologist") && { to: "/bienestar", icon: HeartPulse, title: "Bienestar Psicológico", desc: "Fichas, bitácora cifrada y derivaciones.", color: "wellbeing" as const },
     { to: "/mensajes", icon: MessagesSquare, title: "Mensajes", desc: "Comunicación con la comunidad escolar.", color: "primary" as const },
   ].filter(Boolean) as { to: string; icon: any; title: string; desc: string; color: "primary" | "wellbeing" }[];

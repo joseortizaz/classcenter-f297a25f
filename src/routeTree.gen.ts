@@ -13,6 +13,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProfesorRouteImport } from './routes/profesor'
 import { Route as PadreRouteImport } from './routes/padre'
 import { Route as OfertaAcademicaRouteImport } from './routes/oferta-academica'
+import { Route as MisFinanzasRouteImport } from './routes/mis-finanzas'
 import { Route as MensajesRouteImport } from './routes/mensajes'
 import { Route as InstitucionalRouteImport } from './routes/institucional'
 import { Route as EstudianteRouteImport } from './routes/estudiante'
@@ -24,9 +25,11 @@ import { Route as AdmisionesRouteImport } from './routes/admisiones'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BienestarStudentIdRouteImport } from './routes/bienestar.$studentId'
+import { Route as AdminFinanzasRouteImport } from './routes/admin_.finanzas'
 import { Route as AdminAcademicoRouteImport } from './routes/admin_.academico'
 import { Route as ProfesorClaseClassIdRouteImport } from './routes/profesor.clase.$classId'
 import { Route as EstudianteClaseClassIdRouteImport } from './routes/estudiante.clase.$classId'
+import { Route as AdminFinanzasInvoiceIdRouteImport } from './routes/admin_.finanzas.$invoiceId'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -46,6 +49,11 @@ const PadreRoute = PadreRouteImport.update({
 const OfertaAcademicaRoute = OfertaAcademicaRouteImport.update({
   id: '/oferta-academica',
   path: '/oferta-academica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MisFinanzasRoute = MisFinanzasRouteImport.update({
+  id: '/mis-finanzas',
+  path: '/mis-finanzas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MensajesRoute = MensajesRouteImport.update({
@@ -103,6 +111,11 @@ const BienestarStudentIdRoute = BienestarStudentIdRouteImport.update({
   path: '/$studentId',
   getParentRoute: () => BienestarRoute,
 } as any)
+const AdminFinanzasRoute = AdminFinanzasRouteImport.update({
+  id: '/admin_/finanzas',
+  path: '/admin/finanzas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminAcademicoRoute = AdminAcademicoRouteImport.update({
   id: '/admin_/academico',
   path: '/admin/academico',
@@ -118,6 +131,11 @@ const EstudianteClaseClassIdRoute = EstudianteClaseClassIdRouteImport.update({
   path: '/clase/$classId',
   getParentRoute: () => EstudianteRoute,
 } as any)
+const AdminFinanzasInvoiceIdRoute = AdminFinanzasInvoiceIdRouteImport.update({
+  id: '/$invoiceId',
+  path: '/$invoiceId',
+  getParentRoute: () => AdminFinanzasRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -130,12 +148,15 @@ export interface FileRoutesByFullPath {
   '/estudiante': typeof EstudianteRouteWithChildren
   '/institucional': typeof InstitucionalRoute
   '/mensajes': typeof MensajesRoute
+  '/mis-finanzas': typeof MisFinanzasRoute
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/admin/academico': typeof AdminAcademicoRoute
+  '/admin/finanzas': typeof AdminFinanzasRouteWithChildren
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
+  '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
 }
@@ -150,12 +171,15 @@ export interface FileRoutesByTo {
   '/estudiante': typeof EstudianteRouteWithChildren
   '/institucional': typeof InstitucionalRoute
   '/mensajes': typeof MensajesRoute
+  '/mis-finanzas': typeof MisFinanzasRoute
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/admin/academico': typeof AdminAcademicoRoute
+  '/admin/finanzas': typeof AdminFinanzasRouteWithChildren
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
+  '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
 }
@@ -171,12 +195,15 @@ export interface FileRoutesById {
   '/estudiante': typeof EstudianteRouteWithChildren
   '/institucional': typeof InstitucionalRoute
   '/mensajes': typeof MensajesRoute
+  '/mis-finanzas': typeof MisFinanzasRoute
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/admin_/academico': typeof AdminAcademicoRoute
+  '/admin_/finanzas': typeof AdminFinanzasRouteWithChildren
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
+  '/admin_/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
 }
@@ -193,12 +220,15 @@ export interface FileRouteTypes {
     | '/estudiante'
     | '/institucional'
     | '/mensajes'
+    | '/mis-finanzas'
     | '/oferta-academica'
     | '/padre'
     | '/profesor'
     | '/reset-password'
     | '/admin/academico'
+    | '/admin/finanzas'
     | '/bienestar/$studentId'
+    | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
   fileRoutesByTo: FileRoutesByTo
@@ -213,12 +243,15 @@ export interface FileRouteTypes {
     | '/estudiante'
     | '/institucional'
     | '/mensajes'
+    | '/mis-finanzas'
     | '/oferta-academica'
     | '/padre'
     | '/profesor'
     | '/reset-password'
     | '/admin/academico'
+    | '/admin/finanzas'
     | '/bienestar/$studentId'
+    | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
   id:
@@ -233,12 +266,15 @@ export interface FileRouteTypes {
     | '/estudiante'
     | '/institucional'
     | '/mensajes'
+    | '/mis-finanzas'
     | '/oferta-academica'
     | '/padre'
     | '/profesor'
     | '/reset-password'
     | '/admin_/academico'
+    | '/admin_/finanzas'
     | '/bienestar/$studentId'
+    | '/admin_/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
   fileRoutesById: FileRoutesById
@@ -254,11 +290,13 @@ export interface RootRouteChildren {
   EstudianteRoute: typeof EstudianteRouteWithChildren
   InstitucionalRoute: typeof InstitucionalRoute
   MensajesRoute: typeof MensajesRoute
+  MisFinanzasRoute: typeof MisFinanzasRoute
   OfertaAcademicaRoute: typeof OfertaAcademicaRoute
   PadreRoute: typeof PadreRoute
   ProfesorRoute: typeof ProfesorRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
   AdminAcademicoRoute: typeof AdminAcademicoRoute
+  AdminFinanzasRoute: typeof AdminFinanzasRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -289,6 +327,13 @@ declare module '@tanstack/react-router' {
       path: '/oferta-academica'
       fullPath: '/oferta-academica'
       preLoaderRoute: typeof OfertaAcademicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mis-finanzas': {
+      id: '/mis-finanzas'
+      path: '/mis-finanzas'
+      fullPath: '/mis-finanzas'
+      preLoaderRoute: typeof MisFinanzasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mensajes': {
@@ -368,6 +413,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BienestarStudentIdRouteImport
       parentRoute: typeof BienestarRoute
     }
+    '/admin_/finanzas': {
+      id: '/admin_/finanzas'
+      path: '/admin/finanzas'
+      fullPath: '/admin/finanzas'
+      preLoaderRoute: typeof AdminFinanzasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/academico': {
       id: '/admin_/academico'
       path: '/admin/academico'
@@ -388,6 +440,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/estudiante/clase/$classId'
       preLoaderRoute: typeof EstudianteClaseClassIdRouteImport
       parentRoute: typeof EstudianteRoute
+    }
+    '/admin_/finanzas/$invoiceId': {
+      id: '/admin_/finanzas/$invoiceId'
+      path: '/$invoiceId'
+      fullPath: '/admin/finanzas/$invoiceId'
+      preLoaderRoute: typeof AdminFinanzasInvoiceIdRouteImport
+      parentRoute: typeof AdminFinanzasRoute
     }
   }
 }
@@ -428,6 +487,18 @@ const ProfesorRouteWithChildren = ProfesorRoute._addFileChildren(
   ProfesorRouteChildren,
 )
 
+interface AdminFinanzasRouteChildren {
+  AdminFinanzasInvoiceIdRoute: typeof AdminFinanzasInvoiceIdRoute
+}
+
+const AdminFinanzasRouteChildren: AdminFinanzasRouteChildren = {
+  AdminFinanzasInvoiceIdRoute: AdminFinanzasInvoiceIdRoute,
+}
+
+const AdminFinanzasRouteWithChildren = AdminFinanzasRoute._addFileChildren(
+  AdminFinanzasRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
@@ -439,11 +510,13 @@ const rootRouteChildren: RootRouteChildren = {
   EstudianteRoute: EstudianteRouteWithChildren,
   InstitucionalRoute: InstitucionalRoute,
   MensajesRoute: MensajesRoute,
+  MisFinanzasRoute: MisFinanzasRoute,
   OfertaAcademicaRoute: OfertaAcademicaRoute,
   PadreRoute: PadreRoute,
   ProfesorRoute: ProfesorRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
   AdminAcademicoRoute: AdminAcademicoRoute,
+  AdminFinanzasRoute: AdminFinanzasRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
