@@ -13,6 +13,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProfesorRouteImport } from './routes/profesor'
 import { Route as PadreRouteImport } from './routes/padre'
 import { Route as OfertaAcademicaRouteImport } from './routes/oferta-academica'
+import { Route as MisFinanzasRouteImport } from './routes/mis-finanzas'
 import { Route as MensajesRouteImport } from './routes/mensajes'
 import { Route as InstitucionalRouteImport } from './routes/institucional'
 import { Route as EstudianteRouteImport } from './routes/estudiante'
@@ -48,6 +49,11 @@ const PadreRoute = PadreRouteImport.update({
 const OfertaAcademicaRoute = OfertaAcademicaRouteImport.update({
   id: '/oferta-academica',
   path: '/oferta-academica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MisFinanzasRoute = MisFinanzasRouteImport.update({
+  id: '/mis-finanzas',
+  path: '/mis-finanzas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MensajesRoute = MensajesRouteImport.update({
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/estudiante': typeof EstudianteRouteWithChildren
   '/institucional': typeof InstitucionalRoute
   '/mensajes': typeof MensajesRoute
+  '/mis-finanzas': typeof MisFinanzasRoute
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRouteWithChildren
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/estudiante': typeof EstudianteRouteWithChildren
   '/institucional': typeof InstitucionalRoute
   '/mensajes': typeof MensajesRoute
+  '/mis-finanzas': typeof MisFinanzasRoute
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRouteWithChildren
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   '/estudiante': typeof EstudianteRouteWithChildren
   '/institucional': typeof InstitucionalRoute
   '/mensajes': typeof MensajesRoute
+  '/mis-finanzas': typeof MisFinanzasRoute
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRouteWithChildren
@@ -211,6 +220,7 @@ export interface FileRouteTypes {
     | '/estudiante'
     | '/institucional'
     | '/mensajes'
+    | '/mis-finanzas'
     | '/oferta-academica'
     | '/padre'
     | '/profesor'
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/estudiante'
     | '/institucional'
     | '/mensajes'
+    | '/mis-finanzas'
     | '/oferta-academica'
     | '/padre'
     | '/profesor'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/estudiante'
     | '/institucional'
     | '/mensajes'
+    | '/mis-finanzas'
     | '/oferta-academica'
     | '/padre'
     | '/profesor'
@@ -278,6 +290,7 @@ export interface RootRouteChildren {
   EstudianteRoute: typeof EstudianteRouteWithChildren
   InstitucionalRoute: typeof InstitucionalRoute
   MensajesRoute: typeof MensajesRoute
+  MisFinanzasRoute: typeof MisFinanzasRoute
   OfertaAcademicaRoute: typeof OfertaAcademicaRoute
   PadreRoute: typeof PadreRoute
   ProfesorRoute: typeof ProfesorRouteWithChildren
@@ -314,6 +327,13 @@ declare module '@tanstack/react-router' {
       path: '/oferta-academica'
       fullPath: '/oferta-academica'
       preLoaderRoute: typeof OfertaAcademicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mis-finanzas': {
+      id: '/mis-finanzas'
+      path: '/mis-finanzas'
+      fullPath: '/mis-finanzas'
+      preLoaderRoute: typeof MisFinanzasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mensajes': {
@@ -490,6 +510,7 @@ const rootRouteChildren: RootRouteChildren = {
   EstudianteRoute: EstudianteRouteWithChildren,
   InstitucionalRoute: InstitucionalRoute,
   MensajesRoute: MensajesRoute,
+  MisFinanzasRoute: MisFinanzasRoute,
   OfertaAcademicaRoute: OfertaAcademicaRoute,
   PadreRoute: PadreRoute,
   ProfesorRoute: ProfesorRouteWithChildren,

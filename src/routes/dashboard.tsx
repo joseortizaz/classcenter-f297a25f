@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useTenant } from "@/lib/tenant-context";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyRoles } from "@/lib/academic.functions";
-import { GraduationCap, LogOut, BookOpen, Users, MessagesSquare, HeartPulse, Shield, UserCog, School } from "lucide-react";
+import { GraduationCap, LogOut, BookOpen, Users, MessagesSquare, HeartPulse, Shield, UserCog, School, Wallet, Receipt } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard")({
