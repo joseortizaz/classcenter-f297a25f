@@ -378,6 +378,241 @@ export type Database = {
           },
         ]
       }
+      wellbeing_logs: {
+        Row: {
+          auth_tag: string
+          author_id: string
+          ciphertext: string
+          created_at: string
+          id: string
+          iv: string
+          key_version: number
+          risk_at_session: Database["public"]["Enums"]["risk_level"] | null
+          session_date: string
+          student_id: string
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          auth_tag: string
+          author_id: string
+          ciphertext: string
+          created_at?: string
+          id?: string
+          iv: string
+          key_version?: number
+          risk_at_session?: Database["public"]["Enums"]["risk_level"] | null
+          session_date?: string
+          student_id: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          auth_tag?: string
+          author_id?: string
+          ciphertext?: string
+          created_at?: string
+          id?: string
+          iv?: string
+          key_version?: number
+          risk_at_session?: Database["public"]["Enums"]["risk_level"] | null
+          session_date?: string
+          student_id?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellbeing_logs_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "wellbeing_students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wellbeing_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellbeing_referrals: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          notes: string | null
+          reason: string
+          referral_type: Database["public"]["Enums"]["referral_type"]
+          specialist_contact: string | null
+          specialist_name: string
+          status: Database["public"]["Enums"]["referral_status"]
+          student_id: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          notes?: string | null
+          reason: string
+          referral_type?: Database["public"]["Enums"]["referral_type"]
+          specialist_contact?: string | null
+          specialist_name: string
+          status?: Database["public"]["Enums"]["referral_status"]
+          student_id: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          reason?: string
+          referral_type?: Database["public"]["Enums"]["referral_type"]
+          specialist_contact?: string | null
+          specialist_name?: string
+          status?: Database["public"]["Enums"]["referral_status"]
+          student_id?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellbeing_referrals_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "wellbeing_students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wellbeing_referrals_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellbeing_signatures: {
+        Row: {
+          content_hash: string
+          id: string
+          signature_image: string | null
+          signed_at: string
+          signer_id: string
+          signer_name: string
+          signer_role: string
+          subject_id: string
+          subject_type: string
+          tenant_id: string
+        }
+        Insert: {
+          content_hash: string
+          id?: string
+          signature_image?: string | null
+          signed_at?: string
+          signer_id: string
+          signer_name: string
+          signer_role: string
+          subject_id: string
+          subject_type: string
+          tenant_id: string
+        }
+        Update: {
+          content_hash?: string
+          id?: string
+          signature_image?: string | null
+          signed_at?: string
+          signer_id?: string
+          signer_name?: string
+          signer_role?: string
+          subject_id?: string
+          subject_type?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellbeing_signatures_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellbeing_students: {
+        Row: {
+          background: string | null
+          birthdate: string | null
+          created_at: string
+          created_by: string | null
+          current_risk: Database["public"]["Enums"]["risk_level"]
+          full_name: string
+          grade: string | null
+          guardian_email: string | null
+          guardian_name: string | null
+          guardian_phone: string | null
+          id: string
+          risk_updated_at: string
+          risk_updated_by: string | null
+          section: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          background?: string | null
+          birthdate?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_risk?: Database["public"]["Enums"]["risk_level"]
+          full_name: string
+          grade?: string | null
+          guardian_email?: string | null
+          guardian_name?: string | null
+          guardian_phone?: string | null
+          id?: string
+          risk_updated_at?: string
+          risk_updated_by?: string | null
+          section?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          background?: string | null
+          birthdate?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_risk?: Database["public"]["Enums"]["risk_level"]
+          full_name?: string
+          grade?: string | null
+          guardian_email?: string | null
+          guardian_name?: string | null
+          guardian_phone?: string | null
+          id?: string
+          risk_updated_at?: string
+          risk_updated_by?: string | null
+          section?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellbeing_students_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -401,6 +636,9 @@ export type Database = {
         | "teacher"
         | "parent"
         | "student"
+      referral_status: "pending" | "in_progress" | "completed" | "cancelled"
+      referral_type: "internal" | "external"
+      risk_level: "green" | "yellow" | "red"
       school_level: "preescolar" | "primaria" | "secundaria" | "extracurricular"
       urgency_level: "info" | "importante" | "urgente"
     }
@@ -538,6 +776,9 @@ export const Constants = {
         "parent",
         "student",
       ],
+      referral_status: ["pending", "in_progress", "completed", "cancelled"],
+      referral_type: ["internal", "external"],
+      risk_level: ["green", "yellow", "red"],
       school_level: ["preescolar", "primaria", "secundaria", "extracurricular"],
       urgency_level: ["info", "importante", "urgente"],
     },
