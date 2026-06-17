@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useTenant } from "@/lib/tenant-context";
 import { supabase } from "@/integrations/supabase/client";
-import { GraduationCap, LogOut, BookOpen, ClipboardList, Users, Wallet, MessagesSquare, HeartPulse } from "lucide-react";
+import { GraduationCap, LogOut, BookOpen, ClipboardList, Users, Wallet, MessagesSquare, HeartPulse, Shield } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard")({
