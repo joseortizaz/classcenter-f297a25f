@@ -111,7 +111,7 @@ export const getReportCardData = createServerFn({ method: "POST" })
         total++;
         if (a.status === "present") presents++;
         else if (a.status === "absent") absents++;
-        else if (a.status === "late" || a.status === "tardy") late++;
+        else if (a.status === "late") late++;
       }
     }
     const attendancePct = total > 0 ? Math.round((presents / total) * 1000) / 10 : null;
