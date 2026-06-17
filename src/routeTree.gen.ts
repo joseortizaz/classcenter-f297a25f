@@ -28,6 +28,7 @@ import { Route as AdminFinanzasRouteImport } from './routes/admin_.finanzas'
 import { Route as AdminAcademicoRouteImport } from './routes/admin_.academico'
 import { Route as ProfesorClaseClassIdRouteImport } from './routes/profesor.clase.$classId'
 import { Route as EstudianteClaseClassIdRouteImport } from './routes/estudiante.clase.$classId'
+import { Route as AdminFinanzasInvoiceIdRouteImport } from './routes/admin_.finanzas.$invoiceId'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -124,6 +125,11 @@ const EstudianteClaseClassIdRoute = EstudianteClaseClassIdRouteImport.update({
   path: '/clase/$classId',
   getParentRoute: () => EstudianteRoute,
 } as any)
+const AdminFinanzasInvoiceIdRoute = AdminFinanzasInvoiceIdRouteImport.update({
+  id: '/$invoiceId',
+  path: '/$invoiceId',
+  getParentRoute: () => AdminFinanzasRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -141,8 +147,9 @@ export interface FileRoutesByFullPath {
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/admin/academico': typeof AdminAcademicoRoute
-  '/admin/finanzas': typeof AdminFinanzasRoute
+  '/admin/finanzas': typeof AdminFinanzasRouteWithChildren
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
+  '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
 }
@@ -162,8 +169,9 @@ export interface FileRoutesByTo {
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/admin/academico': typeof AdminAcademicoRoute
-  '/admin/finanzas': typeof AdminFinanzasRoute
+  '/admin/finanzas': typeof AdminFinanzasRouteWithChildren
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
+  '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
 }
@@ -184,8 +192,9 @@ export interface FileRoutesById {
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/admin_/academico': typeof AdminAcademicoRoute
-  '/admin_/finanzas': typeof AdminFinanzasRoute
+  '/admin_/finanzas': typeof AdminFinanzasRouteWithChildren
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
+  '/admin_/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
 }
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/admin/academico'
     | '/admin/finanzas'
     | '/bienestar/$studentId'
+    | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
   fileRoutesByTo: FileRoutesByTo
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/admin/academico'
     | '/admin/finanzas'
     | '/bienestar/$studentId'
+    | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
   id:
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/admin_/academico'
     | '/admin_/finanzas'
     | '/bienestar/$studentId'
+    | '/admin_/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
   fileRoutesById: FileRoutesById
@@ -271,7 +283,7 @@ export interface RootRouteChildren {
   ProfesorRoute: typeof ProfesorRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
   AdminAcademicoRoute: typeof AdminAcademicoRoute
-  AdminFinanzasRoute: typeof AdminFinanzasRoute
+  AdminFinanzasRoute: typeof AdminFinanzasRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -409,6 +421,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EstudianteClaseClassIdRouteImport
       parentRoute: typeof EstudianteRoute
     }
+    '/admin_/finanzas/$invoiceId': {
+      id: '/admin_/finanzas/$invoiceId'
+      path: '/$invoiceId'
+      fullPath: '/admin/finanzas/$invoiceId'
+      preLoaderRoute: typeof AdminFinanzasInvoiceIdRouteImport
+      parentRoute: typeof AdminFinanzasRoute
+    }
   }
 }
 
@@ -448,6 +467,18 @@ const ProfesorRouteWithChildren = ProfesorRoute._addFileChildren(
   ProfesorRouteChildren,
 )
 
+interface AdminFinanzasRouteChildren {
+  AdminFinanzasInvoiceIdRoute: typeof AdminFinanzasInvoiceIdRoute
+}
+
+const AdminFinanzasRouteChildren: AdminFinanzasRouteChildren = {
+  AdminFinanzasInvoiceIdRoute: AdminFinanzasInvoiceIdRoute,
+}
+
+const AdminFinanzasRouteWithChildren = AdminFinanzasRoute._addFileChildren(
+  AdminFinanzasRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
@@ -464,7 +495,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfesorRoute: ProfesorRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
   AdminAcademicoRoute: AdminAcademicoRoute,
-  AdminFinanzasRoute: AdminFinanzasRoute,
+  AdminFinanzasRoute: AdminFinanzasRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
