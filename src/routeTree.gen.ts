@@ -24,6 +24,7 @@ import { Route as AdmisionesRouteImport } from './routes/admisiones'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BienestarStudentIdRouteImport } from './routes/bienestar.$studentId'
+import { Route as AdminFinanzasRouteImport } from './routes/admin_.finanzas'
 import { Route as AdminAcademicoRouteImport } from './routes/admin_.academico'
 import { Route as ProfesorClaseClassIdRouteImport } from './routes/profesor.clase.$classId'
 import { Route as EstudianteClaseClassIdRouteImport } from './routes/estudiante.clase.$classId'
@@ -103,6 +104,11 @@ const BienestarStudentIdRoute = BienestarStudentIdRouteImport.update({
   path: '/$studentId',
   getParentRoute: () => BienestarRoute,
 } as any)
+const AdminFinanzasRoute = AdminFinanzasRouteImport.update({
+  id: '/admin_/finanzas',
+  path: '/admin/finanzas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminAcademicoRoute = AdminAcademicoRouteImport.update({
   id: '/admin_/academico',
   path: '/admin/academico',
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/admin/academico': typeof AdminAcademicoRoute
+  '/admin/finanzas': typeof AdminFinanzasRoute
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/admin/academico': typeof AdminAcademicoRoute
+  '/admin/finanzas': typeof AdminFinanzasRoute
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/admin_/academico': typeof AdminAcademicoRoute
+  '/admin_/finanzas': typeof AdminFinanzasRoute
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/profesor'
     | '/reset-password'
     | '/admin/academico'
+    | '/admin/finanzas'
     | '/bienestar/$studentId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/profesor'
     | '/reset-password'
     | '/admin/academico'
+    | '/admin/finanzas'
     | '/bienestar/$studentId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
     | '/profesor'
     | '/reset-password'
     | '/admin_/academico'
+    | '/admin_/finanzas'
     | '/bienestar/$studentId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -259,6 +271,7 @@ export interface RootRouteChildren {
   ProfesorRoute: typeof ProfesorRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
   AdminAcademicoRoute: typeof AdminAcademicoRoute
+  AdminFinanzasRoute: typeof AdminFinanzasRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -368,6 +381,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BienestarStudentIdRouteImport
       parentRoute: typeof BienestarRoute
     }
+    '/admin_/finanzas': {
+      id: '/admin_/finanzas'
+      path: '/admin/finanzas'
+      fullPath: '/admin/finanzas'
+      preLoaderRoute: typeof AdminFinanzasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/academico': {
       id: '/admin_/academico'
       path: '/admin/academico'
@@ -444,6 +464,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfesorRoute: ProfesorRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
   AdminAcademicoRoute: AdminAcademicoRoute,
+  AdminFinanzasRoute: AdminFinanzasRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
