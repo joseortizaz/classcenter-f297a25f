@@ -14,9 +14,11 @@ import { Route as OfertaAcademicaRouteImport } from './routes/oferta-academica'
 import { Route as InstitucionalRouteImport } from './routes/institucional'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as BienestarRouteImport } from './routes/bienestar'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdmisionesRouteImport } from './routes/admisiones'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BienestarStudentIdRouteImport } from './routes/bienestar.$studentId'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -43,6 +45,11 @@ const ContactoRoute = ContactoRouteImport.update({
   path: '/contacto',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BienestarRoute = BienestarRouteImport.update({
+  id: '/bienestar',
+  path: '/bienestar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -58,37 +65,48 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BienestarStudentIdRoute = BienestarStudentIdRouteImport.update({
+  id: '/$studentId',
+  path: '/$studentId',
+  getParentRoute: () => BienestarRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
+  '/bienestar': typeof BienestarRouteWithChildren
   '/contacto': typeof ContactoRoute
   '/dashboard': typeof DashboardRoute
   '/institucional': typeof InstitucionalRoute
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/bienestar/$studentId': typeof BienestarStudentIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
+  '/bienestar': typeof BienestarRouteWithChildren
   '/contacto': typeof ContactoRoute
   '/dashboard': typeof DashboardRoute
   '/institucional': typeof InstitucionalRoute
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/bienestar/$studentId': typeof BienestarStudentIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
+  '/bienestar': typeof BienestarRouteWithChildren
   '/contacto': typeof ContactoRoute
   '/dashboard': typeof DashboardRoute
   '/institucional': typeof InstitucionalRoute
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/bienestar/$studentId': typeof BienestarStudentIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -96,37 +114,44 @@ export interface FileRouteTypes {
     | '/'
     | '/admisiones'
     | '/auth'
+    | '/bienestar'
     | '/contacto'
     | '/dashboard'
     | '/institucional'
     | '/oferta-academica'
     | '/reset-password'
+    | '/bienestar/$studentId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admisiones'
     | '/auth'
+    | '/bienestar'
     | '/contacto'
     | '/dashboard'
     | '/institucional'
     | '/oferta-academica'
     | '/reset-password'
+    | '/bienestar/$studentId'
   id:
     | '__root__'
     | '/'
     | '/admisiones'
     | '/auth'
+    | '/bienestar'
     | '/contacto'
     | '/dashboard'
     | '/institucional'
     | '/oferta-academica'
     | '/reset-password'
+    | '/bienestar/$studentId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdmisionesRoute: typeof AdmisionesRoute
   AuthRoute: typeof AuthRoute
+  BienestarRoute: typeof BienestarRouteWithChildren
   ContactoRoute: typeof ContactoRoute
   DashboardRoute: typeof DashboardRoute
   InstitucionalRoute: typeof InstitucionalRoute
@@ -171,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bienestar': {
+      id: '/bienestar'
+      path: '/bienestar'
+      fullPath: '/bienestar'
+      preLoaderRoute: typeof BienestarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -192,13 +224,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bienestar/$studentId': {
+      id: '/bienestar/$studentId'
+      path: '/$studentId'
+      fullPath: '/bienestar/$studentId'
+      preLoaderRoute: typeof BienestarStudentIdRouteImport
+      parentRoute: typeof BienestarRoute
+    }
   }
 }
+
+interface BienestarRouteChildren {
+  BienestarStudentIdRoute: typeof BienestarStudentIdRoute
+}
+
+const BienestarRouteChildren: BienestarRouteChildren = {
+  BienestarStudentIdRoute: BienestarStudentIdRoute,
+}
+
+const BienestarRouteWithChildren = BienestarRoute._addFileChildren(
+  BienestarRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdmisionesRoute: AdmisionesRoute,
   AuthRoute: AuthRoute,
+  BienestarRoute: BienestarRouteWithChildren,
   ContactoRoute: ContactoRoute,
   DashboardRoute: DashboardRoute,
   InstitucionalRoute: InstitucionalRoute,
