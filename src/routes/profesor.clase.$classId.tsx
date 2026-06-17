@@ -12,6 +12,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ClipboardList, CheckCircle2, GraduationCap, Plus, BookOpen, Paperclip, Link2, Trash2, Download } from "lucide-react";
+import { ReportCardButton } from "@/components/report-card-button";
 
 export const Route = createFileRoute("/profesor/clase/$classId")({
   head: () => ({ meta: [{ title: "Clase — Class Center" }] }),
@@ -116,7 +117,7 @@ function AttendanceTab({ classId, students }: { classId: string; students: { id:
             return (
               <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 last:border-b-0">
                 <div className="font-medium">{s.full_name ?? "—"}</div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {STATUSES.map((st) => (
                     <button
                       key={st.id}
@@ -126,6 +127,7 @@ function AttendanceTab({ classId, students }: { classId: string; students: { id:
                       {st.label}
                     </button>
                   ))}
+                  <ReportCardButton studentId={s.id} label="Boletín" />
                 </div>
               </div>
             );

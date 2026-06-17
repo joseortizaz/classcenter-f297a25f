@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { GraduationCap, LogOut, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/lib/tenant-context";
+import { NotificationBell } from "@/components/notification-bell";
 import { toast } from "sonner";
 import type { ReactNode } from "react";
 
@@ -39,6 +40,7 @@ export function AppShell({
             </div>
           </Link>
           <div className="flex items-center gap-2">
+            <NotificationBell />
             <Link to={back as any} className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted">
               <ArrowLeft className="h-4 w-4" /> Volver
             </Link>
