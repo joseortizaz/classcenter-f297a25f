@@ -163,14 +163,13 @@ export const getClassDetail = createServerFn({ method: "POST" })
     if (!cls) throw new Error("Clase no encontrada");
     const { data: roster } = await context.supabase
       .from("enrollments")
-      .select("student_id, profiles!enrollments_student_id_fkey(full_name)")
+      .select("student_id")
       .eq("class_id", data.class_id);
-    // profiles fkey may not exist; safer manual lookup
     const studentIds = (roster ?? []).map((r: any) => r.student_id);
     let students: { id: string; full_name: string | null }[] = [];
     if (studentIds.length) {
       const { data: profs } = await context.supabase
-        .from("profiles").select("id, full_name").in("id", studentIds);
+        .from("profiles").select("id, full_name").in("id", studentIds).order("full_name");
       students = (profs ?? []) as any;
     }
     return { class: cls, students };
