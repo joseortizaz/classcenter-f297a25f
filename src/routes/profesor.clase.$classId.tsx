@@ -42,6 +42,7 @@ function ClassDetail() {
     >
       <div className="mb-6 flex gap-2 border-b border-border">
         {[
+          { id: "aula" as const, label: "Aula virtual", icon: BookOpen },
           { id: "asistencia" as const, label: "Asistencia", icon: CheckCircle2 },
           { id: "tareas" as const, label: "Tareas", icon: ClipboardList },
           { id: "calificaciones" as const, label: "Calificaciones", icon: GraduationCap },
@@ -62,6 +63,7 @@ function ClassDetail() {
         <div className="text-muted-foreground">Cargando…</div>
       ) : (
         <>
+          {tab === "aula" && <MaterialsTab classId={classId} canEdit />}
           {tab === "asistencia" && <AttendanceTab classId={classId} students={data.students} />}
           {tab === "tareas" && <AssignmentsTab classId={classId} />}
           {tab === "calificaciones" && <GradesTab classId={classId} students={data.students} />}
