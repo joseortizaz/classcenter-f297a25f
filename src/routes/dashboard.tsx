@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getMyRoles } from "@/lib/academic.functions";
 import { GraduationCap, LogOut, BookOpen, Users, MessagesSquare, HeartPulse, Shield, UserCog, School, Wallet, Receipt } from "lucide-react";
 import { toast } from "sonner";
+import { NotificationBell } from "@/components/notification-bell";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Panel — Class Center" }] }),
@@ -67,12 +68,15 @@ function Dashboard() {
               <div className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Portal Privado</div>
             </div>
           </Link>
-          <button
-            onClick={logout}
-            className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
-          >
-            <LogOut className="h-4 w-4" /> Salir
-          </button>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <button
+              onClick={logout}
+              className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
+            >
+              <LogOut className="h-4 w-4" /> Salir
+            </button>
+          </div>
         </div>
       </header>
 
