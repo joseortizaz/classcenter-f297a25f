@@ -11,6 +11,7 @@ import {
 } from "@/lib/academic.functions";
 import { toast } from "sonner";
 import { Plus, UserPlus, X } from "lucide-react";
+import { ReportCardButton } from "@/components/report-card-button";
 
 export const Route = createFileRoute("/admin_/academico")({
   head: () => ({ meta: [{ title: "Académico — Admin" }] }),
@@ -238,8 +239,9 @@ function RosterPanel({ classId }: { classId: string }) {
       <div className="space-y-1">
         {(data?.students ?? []).length === 0 && <div className="text-sm text-muted-foreground">Sin estudiantes matriculados.</div>}
         {(data?.students ?? []).map((s: any) => (
-          <div key={s.id} className="flex items-center justify-between rounded-md border border-border bg-background px-3 py-2 text-sm">
-            <span>{s.full_name}</span>
+          <div key={s.id} className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm">
+            <span className="flex-1">{s.full_name}</span>
+            <ReportCardButton studentId={s.id} label="Boletín" />
             <button onClick={() => unM.mutate(s.id)} className="text-muted-foreground hover:text-destructive"><X className="h-4 w-4" /></button>
           </div>
         ))}
