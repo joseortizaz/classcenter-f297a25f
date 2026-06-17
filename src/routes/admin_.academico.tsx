@@ -12,7 +12,7 @@ import {
 import { toast } from "sonner";
 import { Plus, UserPlus, X } from "lucide-react";
 
-export const Route = createFileRoute("/admin/academico")({
+export const Route = createFileRoute("/admin_/academico")({
   head: () => ({ meta: [{ title: "Académico — Admin" }] }),
   component: AdminAcademico,
 });

@@ -24,7 +24,7 @@ import { Route as AdmisionesRouteImport } from './routes/admisiones'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BienestarStudentIdRouteImport } from './routes/bienestar.$studentId'
-import { Route as AdminAcademicoRouteImport } from './routes/admin.academico'
+import { Route as AdminAcademicoRouteImport } from './routes/admin_.academico'
 import { Route as ProfesorClaseClassIdRouteImport } from './routes/profesor.clase.$classId'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -103,9 +103,9 @@ const BienestarStudentIdRoute = BienestarStudentIdRouteImport.update({
   getParentRoute: () => BienestarRoute,
 } as any)
 const AdminAcademicoRoute = AdminAcademicoRouteImport.update({
-  id: '/academico',
-  path: '/academico',
-  getParentRoute: () => AdminRoute,
+  id: '/admin_/academico',
+  path: '/admin/academico',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProfesorClaseClassIdRoute = ProfesorClaseClassIdRouteImport.update({
   id: '/clase/$classId',
@@ -115,7 +115,7 @@ const ProfesorClaseClassIdRoute = ProfesorClaseClassIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
+  '/admin': typeof AdminRoute
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
   '/bienestar': typeof BienestarRouteWithChildren
@@ -134,7 +134,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
+  '/admin': typeof AdminRoute
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
   '/bienestar': typeof BienestarRouteWithChildren
@@ -154,7 +154,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
+  '/admin': typeof AdminRoute
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
   '/bienestar': typeof BienestarRouteWithChildren
@@ -167,7 +167,7 @@ export interface FileRoutesById {
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
-  '/admin/academico': typeof AdminAcademicoRoute
+  '/admin_/academico': typeof AdminAcademicoRoute
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
 }
@@ -226,14 +226,14 @@ export interface FileRouteTypes {
     | '/padre'
     | '/profesor'
     | '/reset-password'
-    | '/admin/academico'
+    | '/admin_/academico'
     | '/bienestar/$studentId'
     | '/profesor/clase/$classId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRouteWithChildren
+  AdminRoute: typeof AdminRoute
   AdmisionesRoute: typeof AdmisionesRoute
   AuthRoute: typeof AuthRoute
   BienestarRoute: typeof BienestarRouteWithChildren
@@ -246,6 +246,7 @@ export interface RootRouteChildren {
   PadreRoute: typeof PadreRoute
   ProfesorRoute: typeof ProfesorRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
+  AdminAcademicoRoute: typeof AdminAcademicoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -355,12 +356,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BienestarStudentIdRouteImport
       parentRoute: typeof BienestarRoute
     }
-    '/admin/academico': {
-      id: '/admin/academico'
-      path: '/academico'
+    '/admin_/academico': {
+      id: '/admin_/academico'
+      path: '/admin/academico'
       fullPath: '/admin/academico'
       preLoaderRoute: typeof AdminAcademicoRouteImport
-      parentRoute: typeof AdminRoute
+      parentRoute: typeof rootRouteImport
     }
     '/profesor/clase/$classId': {
       id: '/profesor/clase/$classId'
@@ -371,16 +372,6 @@ declare module '@tanstack/react-router' {
     }
   }
 }
-
-interface AdminRouteChildren {
-  AdminAcademicoRoute: typeof AdminAcademicoRoute
-}
-
-const AdminRouteChildren: AdminRouteChildren = {
-  AdminAcademicoRoute: AdminAcademicoRoute,
-}
-
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface BienestarRouteChildren {
   BienestarStudentIdRoute: typeof BienestarStudentIdRoute
@@ -408,7 +399,7 @@ const ProfesorRouteWithChildren = ProfesorRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRouteWithChildren,
+  AdminRoute: AdminRoute,
   AdmisionesRoute: AdmisionesRoute,
   AuthRoute: AuthRoute,
   BienestarRoute: BienestarRouteWithChildren,
@@ -421,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
   PadreRoute: PadreRoute,
   ProfesorRoute: ProfesorRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
+  AdminAcademicoRoute: AdminAcademicoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
