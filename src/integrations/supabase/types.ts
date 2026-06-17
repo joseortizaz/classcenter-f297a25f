@@ -280,6 +280,75 @@ export type Database = {
           },
         ]
       }
+      class_materials: {
+        Row: {
+          attachment_mime: string | null
+          attachment_name: string | null
+          attachment_path: string | null
+          attachment_size: number | null
+          class_id: string
+          content: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          external_url: string | null
+          id: string
+          published: boolean
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          attachment_mime?: string | null
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_size?: number | null
+          class_id: string
+          content?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          external_url?: string | null
+          id?: string
+          published?: boolean
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          attachment_mime?: string | null
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_size?: number | null
+          class_id?: string
+          content?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          external_url?: string | null
+          id?: string
+          published?: boolean
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_materials_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_materials_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       classes: {
         Row: {
           created_at: string
