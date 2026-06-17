@@ -7,9 +7,11 @@ import { AppShell } from "@/components/app-shell";
 import {
   getClassDetail, listAssignments, upsertAssignment,
   listGrades, setGrade, listAttendance, setAttendance,
+  listMaterials, upsertMaterial, deleteMaterial, getMaterialSignedUrl,
 } from "@/lib/academic.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ClipboardList, CheckCircle2, GraduationCap, Plus } from "lucide-react";
+import { ClipboardList, CheckCircle2, GraduationCap, Plus, BookOpen, Paperclip, Link2, Trash2, Download } from "lucide-react";
 
 export const Route = createFileRoute("/profesor/clase/$classId")({
   head: () => ({ meta: [{ title: "Clase — Class Center" }] }),
