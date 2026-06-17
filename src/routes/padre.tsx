@@ -58,6 +58,7 @@ function ParentHome() {
         data={overview}
         title={child?.full_name ?? "Resumen del estudiante"}
         subtitle={child?.relationship ? `Vínculo: ${child.relationship}` : undefined}
+        studentId={selected ?? undefined}
       />
     </>
   );
