@@ -1,69 +1,93 @@
+# Núcleo Académico — Paneles por Rol
 
-# Class Center — MVP (Fase 1)
+Extiende Class Center con el módulo académico mínimo para los cuatro roles solicitados, reusando el multi-tenant + RLS ya implementados.
 
-Plataforma SaaS multi-tenant para gestión de centros educativos en RD. Esta primera entrega cubre **el sitio público de cada colegio + autenticación**, dejando lista la base multi-tenant y RBAC para construir luego los paneles (académico, profesores, admin, bienestar psicológico).
+## Alcance
 
-## Alcance de esta fase
+### 1. Modelo de datos (migración)
+Tablas nuevas con RLS por tenant y por rol:
 
-### 1. Sitio público (Landing por colegio)
-Renderizado según el tenant (colegio) detectado por subdominio. Páginas:
-- **Inicio** — Hero con propuesta educativa, sección de noticias recientes y banner de avisos urgentes.
-- **Admisiones** — Proceso de inscripción paso a paso, tabla de costos y formulario de contacto.
-- **Institucional** — Historia, misión, visión, organigrama.
-- **Oferta Académica** — Preescolar / Primaria / Secundaria + actividades extracurriculares.
-- **Contacto / Login** — CTA al portal privado.
+- `academic_periods` — año/cuatrimestre activo del colegio.
+- `subjects` — asignaturas (Matemática, Lengua, etc).
+- `classes` — sección concreta: subject + grade + section + período + profesor titular.
+- `enrollments` — vincula `student_id` (auth user con rol `student`) ↔ `class_id`.
+- `parent_links` — vincula `parent_id` ↔ `student_id` (un padre puede tener varios hijos).
+- `assignments` — tareas con fecha de entrega, puntaje máx y descripción.
+- `grades` — calificación por alumno: `assignment_id` o nota de período + puntaje + comentario.
+- `attendance` — registro diario por clase: `present | absent | late | excused`.
+- `messages` — hilo simple profesor↔padre/estudiante (no chat en tiempo real; bandeja).
 
-Cada página es una ruta separada en TanStack Start con su propio `head()` (title, description, OG tags) para SEO. El contenido se carga del tenant correspondiente.
+Helpers SQL: `is_teacher_of_class()`, `is_enrolled_in_class()`, `is_parent_of(student_id)` (SECURITY DEFINER) para policies sin recursión.
 
-### 2. Multi-tenant por subdominio
-- Estructura `colegio.classcenter.app` (y un selector dev en `localhost`).
-- Tabla `tenants` (colegios) + columna `tenant_id` en todas las tablas de datos.
-- Resolver de tenant en root loader: lee el subdominio → busca tenant → expone por contexto.
-- **Row Level Security**: cada policy de Postgres filtra por `tenant_id` del usuario autenticado, garantizando aislamiento total entre colegios.
+### 2. Rutas y navegación
+Switch en `/dashboard` que detecta los roles del usuario y muestra accesos:
 
-### 3. Autenticación + RBAC base
-- Email/password + Google (vía Lovable broker).
-- Tablas: `profiles` (datos básicos del usuario) y `user_roles` con enum `app_role`:
-  `super_admin`, `admin`, `psychologist`, `teacher`, `parent`, `student`.
-- Función `has_role(uuid, app_role)` SECURITY DEFINER para usar en policies (evita recursión).
-- Rutas protegidas bajo `_authenticated/` con dashboard placeholder por rol (estructura lista para llenar en fases siguientes).
-- Reset de contraseña en `/reset-password`.
+```text
+/admin                        (ya existe — extender con "Académico")
+/admin/academico              gestión de períodos, asignaturas, clases, matrícula
+/profesor                     bandeja de clases del profesor
+/profesor/clase/$classId      asistencia + tareas + calificaciones de esa clase
+/estudiante                   resumen del estudiante: clases, próximas tareas, notas
+/estudiante/clase/$classId    detalle de una clase (notas, asistencia, tareas)
+/padre                        selector de hijo + resumen
+/padre/hijo/$studentId        vista consolidada del hijo (mismas pestañas que /estudiante)
+/mensajes                     bandeja compartida (todos los roles)
+```
 
-### 4. Diseño
-Estética que diferencia del típico SaaS administrativo: tipografía editorial (Fraunces para títulos, Inter para texto), paleta cálida-institucional (azul profundo `#0F2A4A`, dorado suave `#C9A66B`, verde calma `#3F7D6B` reservado para el futuro módulo de bienestar), generoso espacio en blanco, fotografía real de estudiantes en hero. Acorde a la sobriedad esperada por un colegio dominicano serio.
+### 3. Server functions (`src/lib/academic.functions.ts`)
+Todas con `requireSupabaseAuth` y validación Zod. Las RLS hacen el filtrado real; las funciones aportan tipado y ergonomía:
 
-## Lo que NO entra en esta fase (siguientes iteraciones)
-- Paneles de estudiante/padre, profesor y administrador
-- Aula virtual, calificaciones, asistencia
-- Finanzas y pagos
-- Mensajería interna
-- **Módulo de Bienestar Psicológico** (ficha, bitácora, semáforo, derivaciones, firma digital, cifrado AES-256 de notas)
-- Comunicados masivos / push notifications
+- **Admin**: CRUD de períodos, asignaturas, clases; asignar profesor; matricular estudiantes; vincular padres a hijos.
+- **Profesor**: listar mis clases; listar estudiantes de una clase; crear tarea; registrar calificación; marcar asistencia del día.
+- **Estudiante / Padre**: listar clases, tareas próximas, mis notas, mi asistencia.
+- **Mensajes**: enviar/recibir; lista por hilo.
 
-Cada uno se planificará por separado al terminar este MVP.
+### 4. UI por rol
 
----
+**Profesor** (`/profesor`):
+- Tarjetas de clases (asignatura · grado · cantidad de alumnos).
+- En `/profesor/clase/$id`: 3 pestañas — *Asistencia* (lista del día con toggles), *Tareas* (crear + listar + calificar), *Calificaciones* (matriz alumno×tarea con promedio).
+
+**Estudiante** (`/estudiante`):
+- Próximas entregas (7 días), promedio por asignatura, % de asistencia.
+- Detalle por clase con notas y tareas.
+
+**Padre** (`/padre`):
+- Si tiene varios hijos: selector; si tiene uno, redirección directa.
+- Mismo detalle pero en modo lectura, más botón "Contactar profesor" → `/mensajes`.
+
+**Admin académico** (nueva pestaña en `/admin`):
+- Gestor de período activo, alta de asignaturas, creación de clases con select de profesor y estudiantes a matricular, vincular padre↔hijo.
+
+**Mensajes** (`/mensajes`):
+- Lista de hilos a la izquierda, conversación a la derecha. Crear hilo nuevo desde la vista de padre/profesor.
+
+### 5. Seed de demo
+Migración añade datos al tenant `demo`: 1 período activo (2025-2026), 3 asignaturas, 2 clases de 6° Primaria, y placeholder de cómo asignar profesores/estudiantes una vez creados desde el panel admin.
 
 ## Detalles técnicos
 
-**Stack**: TanStack Start (React 19 + Vite) + Tailwind v4 + Lovable Cloud (Postgres + Auth + Storage).
+- Reutiliza el patrón de `wellbeing.functions.ts` (server fn + Zod + RLS).
+- Sigue el shape canónico TanStack Query: `ensureQueryData` en loaders cuando aplique; en estos paneles client-side basta con `useQuery` + `useServerFn` (mismo patrón ya usado).
+- Cada nueva tabla cumple la regla obligatoria: `CREATE TABLE` + `GRANT` a `authenticated`/`service_role` + `ENABLE RLS` + `CREATE POLICY` en la misma migración.
+- Policies clave:
+  - `grades` SELECT: profesor de la clase OR alumno propietario OR padre vinculado.
+  - `attendance` mismo patrón.
+  - `assignments` SELECT: profesor de la clase OR alumno matriculado OR padre vinculado; INSERT/UPDATE solo profesor.
+  - `messages` SELECT/INSERT solo a participantes del hilo.
 
-**Esquema de DB inicial**:
-```
-tenants(id, slug, name, logo_url, primary_color, contact_email, ...)
-profiles(id → auth.users, tenant_id → tenants, full_name, avatar_url, ...)
-user_roles(id, user_id, tenant_id, role app_role)  -- UNIQUE(user_id, tenant_id, role)
-news(id, tenant_id, title, body, image_url, published_at)
-announcements(id, tenant_id, title, body, urgency, expires_at)
-academic_offerings(id, tenant_id, level, name, description, order)
-admissions_info(tenant_id PK, process_md, costs_json, contact_email)
-institutional(tenant_id PK, history_md, mission, vision, org_chart_url)
-contact_requests(id, tenant_id, name, email, phone, message, created_at)
-```
-Todas con RLS habilitada. Lectura pública (`TO anon`) solo para `tenants`, `news`, `announcements`, `academic_offerings`, `admissions_info`, `institutional`. Escritura: `admin` del mismo tenant.
+## Fuera de alcance (siguiente iteración)
+- Aula virtual con materiales/archivos subidos.
+- Notificaciones push / email automáticos.
+- Boletín PDF firmado (apoyará luego en el módulo de firma digital ya creado).
+- Calendario académico unificado.
+- Pagos / estado de cuenta (ya descartado para MVP).
 
-**Resolución de tenant**: server fn `getTenantBySlug` (publishable client, sin auth) llamada desde el root loader; el slug viene de `host.split('.')[0]`.
-
-**Seguridad preparatoria para el módulo psicológico futuro**: roles ya definidos (`psychologist`), patrón `has_role` listo, separación tenant_id estricta — todo el andamiaje de cifrado AES-256 a nivel columna y notas privadas se añadirá cuando construyamos ese módulo.
-
-**Custom domain**: el subdominio `*.classcenter.app` requerirá wildcard DNS apuntando a Lovable; se documentará al publicar.
+## Orden de implementación
+1. Migración (tablas + policies + helpers + seed).
+2. `academic.functions.ts` con todas las server fns.
+3. Rutas profesor (mayor densidad de UI).
+4. Rutas estudiante y padre.
+5. Pestaña "Académico" en `/admin`.
+6. Rutas de mensajes.
+7. Wiring de navegación en `/dashboard` según roles.
