@@ -67,7 +67,10 @@ function Dashboard() {
           ))}
         </div>
 
-        <div className="mt-10 rounded-2xl border border-wellbeing/30 bg-wellbeing/5 p-6">
+        <Link
+          to="/bienestar"
+          className="mt-10 block rounded-2xl border border-wellbeing/30 bg-wellbeing/5 p-6 transition hover:border-wellbeing/60 hover:bg-wellbeing/10"
+        >
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-md bg-wellbeing text-wellbeing-foreground">
               <HeartPulse className="h-5 w-5" />
@@ -75,11 +78,12 @@ function Dashboard() {
             <div>
               <h2 className="font-display text-lg font-semibold">Bienestar Psicológico</h2>
               <p className="text-sm text-muted-foreground">
-                Módulo dedicado con privacidad reforzada. Disponible próximamente.
+                Fichas, bitácora cifrada AES-256, semáforo y derivaciones con firma digital.
               </p>
             </div>
           </div>
-        </div>
+        </Link>
+
       </main>
     </div>
   );
