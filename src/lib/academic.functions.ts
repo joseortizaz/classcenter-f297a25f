@@ -481,3 +481,77 @@ export const listDirectory = createServerFn({ method: "GET" })
       .filter((p: any) => p.id !== context.userId)
       .map((p: any) => ({ ...p, roles: rolesByUser.get(p.id) ?? [] }));
   });
+
+// ============ Class Materials (Aula Virtual) ============
+export const listMaterials = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ class_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: rows, error } = await context.supabase
+      .from("class_materials")
+      .select("*")
+      .eq("class_id", data.class_id)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return rows ?? [];
+  });
+
+const materialSchema = z.object({
+  id: z.string().uuid().optional(),
+  class_id: z.string().uuid(),
+  title: z.string().trim().min(1).max(200),
+  description: z.string().trim().max(1000).optional().or(z.literal("")),
+  content: z.string().trim().max(20000).optional().or(z.literal("")),
+  external_url: z.string().trim().url().optional().or(z.literal("")),
+  attachment_path: z.string().trim().max(500).optional().or(z.literal("")),
+  attachment_name: z.string().trim().max(300).optional().or(z.literal("")),
+  attachment_mime: z.string().trim().max(120).optional().or(z.literal("")),
+  attachment_size: z.number().int().nonnegative().optional(),
+  published: z.boolean().default(true),
+});
+
+export const upsertMaterial = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => materialSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const tenantId = await getTenantId(context);
+    const payload: any = {
+      ...data,
+      description: data.description || null,
+      content: data.content || null,
+      external_url: data.external_url || null,
+      attachment_path: data.attachment_path || null,
+      attachment_name: data.attachment_name || null,
+      attachment_mime: data.attachment_mime || null,
+      tenant_id: tenantId,
+      created_by: context.userId,
+    };
+    const { error } = await context.supabase.from("class_materials").upsert(payload);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const deleteMaterial = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    // fetch attachment path first to clean up storage
+    const { data: row } = await context.supabase
+      .from("class_materials").select("attachment_path").eq("id", data.id).maybeSingle();
+    if (row?.attachment_path) {
+      await context.supabase.storage.from("class-materials").remove([row.attachment_path]);
+    }
+    const { error } = await context.supabase.from("class_materials").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const getMaterialSignedUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ path: z.string().min(1) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: signed, error } = await context.supabase
+      .storage.from("class-materials").createSignedUrl(data.path, 60 * 60);
+    if (error) throw new Error(error.message);
+    return { url: signed.signedUrl };
+  });

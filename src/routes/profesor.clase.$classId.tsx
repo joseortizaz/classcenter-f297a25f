@@ -7,23 +7,25 @@ import { AppShell } from "@/components/app-shell";
 import {
   getClassDetail, listAssignments, upsertAssignment,
   listGrades, setGrade, listAttendance, setAttendance,
+  listMaterials, upsertMaterial, deleteMaterial, getMaterialSignedUrl,
 } from "@/lib/academic.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ClipboardList, CheckCircle2, GraduationCap, Plus } from "lucide-react";
+import { ClipboardList, CheckCircle2, GraduationCap, Plus, BookOpen, Paperclip, Link2, Trash2, Download } from "lucide-react";
 
 export const Route = createFileRoute("/profesor/clase/$classId")({
   head: () => ({ meta: [{ title: "Clase — Class Center" }] }),
   component: ClassDetail,
 });
 
-type Tab = "asistencia" | "tareas" | "calificaciones";
+type Tab = "aula" | "asistencia" | "tareas" | "calificaciones";
 
 function ClassDetail() {
   const { classId } = Route.useParams();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   useEffect(() => { if (!loading && !user) navigate({ to: "/auth" }); }, [user, loading, navigate]);
-  const [tab, setTab] = useState<Tab>("asistencia");
+  const [tab, setTab] = useState<Tab>("aula");
 
   const fnDetail = useServerFn(getClassDetail);
   const { data } = useQuery({
@@ -40,6 +42,7 @@ function ClassDetail() {
     >
       <div className="mb-6 flex gap-2 border-b border-border">
         {[
+          { id: "aula" as const, label: "Aula virtual", icon: BookOpen },
           { id: "asistencia" as const, label: "Asistencia", icon: CheckCircle2 },
           { id: "tareas" as const, label: "Tareas", icon: ClipboardList },
           { id: "calificaciones" as const, label: "Calificaciones", icon: GraduationCap },
@@ -60,6 +63,7 @@ function ClassDetail() {
         <div className="text-muted-foreground">Cargando…</div>
       ) : (
         <>
+          {tab === "aula" && <MaterialsTab classId={classId} canEdit />}
           {tab === "asistencia" && <AttendanceTab classId={classId} students={data.students} />}
           {tab === "tareas" && <AssignmentsTab classId={classId} />}
           {tab === "calificaciones" && <GradesTab classId={classId} students={data.students} />}
@@ -278,6 +282,174 @@ function RowGrade({ student, maxScore, initial, initialComment, onSave }: {
         className="min-w-[180px] flex-1 rounded-md border border-border bg-background px-2 py-1 text-sm" />
       <button onClick={() => onSave(Number(score) || 0, comment)}
         className="rounded-md border border-border px-3 py-1 text-xs hover:bg-muted">Guardar</button>
+    </div>
+  );
+}
+
+// ===== Aula Virtual (Materials) =====
+export function MaterialsTab({ classId, canEdit }: { classId: string; canEdit?: boolean }) {
+  const qc = useQueryClient();
+  const fnList = useServerFn(listMaterials);
+  const fnUpsert = useServerFn(upsertMaterial);
+  const fnDelete = useServerFn(deleteMaterial);
+  const fnSigned = useServerFn(getMaterialSignedUrl);
+
+  const { data: rows = [] } = useQuery({
+    queryKey: ["materials", classId],
+    queryFn: () => fnList({ data: { class_id: classId } }),
+  });
+
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({
+    title: "", description: "", content: "", external_url: "",
+    attachment_path: "", attachment_name: "", attachment_mime: "", attachment_size: 0,
+    published: true,
+  });
+  const [uploading, setUploading] = useState(false);
+
+  const reset = () => setForm({
+    title: "", description: "", content: "", external_url: "",
+    attachment_path: "", attachment_name: "", attachment_mime: "", attachment_size: 0,
+    published: true,
+  });
+
+  async function handleFile(file: File) {
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() ?? "bin";
+      const path = `${classId}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from("class-materials").upload(path, file, {
+        contentType: file.type, upsert: false,
+      });
+      if (error) throw error;
+      setForm((f) => ({
+        ...f,
+        attachment_path: path,
+        attachment_name: file.name,
+        attachment_mime: file.type,
+        attachment_size: file.size,
+      }));
+      toast.success("Archivo subido");
+    } catch (e: any) {
+      toast.error(e.message ?? "Error al subir");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  const mut = useMutation({
+    mutationFn: () => fnUpsert({ data: { class_id: classId, ...form } as any }),
+    onSuccess: () => {
+      toast.success("Material publicado");
+      reset(); setOpen(false);
+      qc.invalidateQueries({ queryKey: ["materials", classId] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const del = useMutation({
+    mutationFn: (id: string) => fnDelete({ data: { id } }),
+    onSuccess: () => { toast.success("Eliminado"); qc.invalidateQueries({ queryKey: ["materials", classId] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  async function openAttachment(path: string) {
+    try {
+      const { url } = await fnSigned({ data: { path } });
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (e: any) {
+      toast.error(e.message ?? "No se pudo abrir");
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      {canEdit && (
+        <div className="flex justify-end">
+          <button onClick={() => setOpen((v) => !v)}
+            className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">
+            <Plus className="h-4 w-4" /> {open ? "Cerrar" : "Nuevo material"}
+          </button>
+        </div>
+      )}
+
+      {canEdit && open && (
+        <form
+          onSubmit={(e) => { e.preventDefault(); if (!form.title.trim()) return toast.error("Título requerido"); mut.mutate(); }}
+          className="space-y-3 rounded-xl border border-border bg-card p-4"
+        >
+          <Input label="Título" value={form.title} onChange={(v) => setForm({ ...form, title: v })} required />
+          <Input label="Descripción breve" value={form.description} onChange={(v) => setForm({ ...form, description: v })} />
+          <Input label="Contenido / instrucciones" value={form.content} onChange={(v) => setForm({ ...form, content: v })} textarea />
+          <Input label="Enlace externo (YouTube, Drive, etc.)" value={form.external_url} onChange={(v) => setForm({ ...form, external_url: v })} />
+          <div>
+            <span className="mb-1 block text-xs uppercase tracking-wider text-muted-foreground">Archivo adjunto</span>
+            <input type="file" disabled={uploading}
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
+              className="block w-full text-sm" />
+            {form.attachment_name && (
+              <div className="mt-2 inline-flex items-center gap-2 rounded-md bg-muted px-2 py-1 text-xs">
+                <Paperclip className="h-3.5 w-3.5" /> {form.attachment_name}
+              </div>
+            )}
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} />
+            Publicar inmediatamente
+          </label>
+          <button disabled={mut.isPending || uploading}
+            className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
+            {mut.isPending ? "Guardando…" : "Publicar material"}
+          </button>
+        </form>
+      )}
+
+      {rows.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border bg-muted/30 p-8 text-center text-muted-foreground">
+          {canEdit ? "Aún no has publicado materiales para esta clase." : "El profesor aún no ha publicado materiales."}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {rows.map((m: any) => (
+            <div key={m.id} className="rounded-xl border border-border bg-card p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-primary" />
+                    <h3 className="font-semibold">{m.title}</h3>
+                    {!m.published && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">Borrador</span>}
+                  </div>
+                  {m.description && <p className="mt-1 text-sm text-muted-foreground">{m.description}</p>}
+                  {m.content && <p className="mt-2 whitespace-pre-wrap text-sm">{m.content}</p>}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {m.external_url && (
+                      <a href={m.external_url} target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs hover:bg-muted">
+                        <Link2 className="h-3.5 w-3.5" /> Abrir enlace
+                      </a>
+                    )}
+                    {m.attachment_path && (
+                      <button onClick={() => openAttachment(m.attachment_path)}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs hover:bg-muted">
+                        <Download className="h-3.5 w-3.5" /> {m.attachment_name ?? "Descargar"}
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-2 text-xs text-muted-foreground">
+                    {new Date(m.created_at).toLocaleString("es-DO")}
+                  </div>
+                </div>
+                {canEdit && (
+                  <button onClick={() => { if (confirm("¿Eliminar este material?")) del.mutate(m.id); }}
+                    className="rounded-md border border-border p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

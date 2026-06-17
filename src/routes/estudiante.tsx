@@ -1,11 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
 import { getStudentOverview } from "@/lib/academic.functions";
-import { CalendarClock, GraduationCap, CheckCircle2 } from "lucide-react";
+import { CalendarClock, GraduationCap, CheckCircle2, BookOpen } from "lucide-react";
 
 export const Route = createFileRoute("/estudiante")({
   head: () => ({ meta: [{ title: "Estudiante — Class Center" }] }),
@@ -88,14 +88,20 @@ export function StudentDashboard({ data, title, subtitle, back }: { data: any; t
             <h2 className="font-display text-xl font-semibold">Promedio por asignatura</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {avgByClass.map((c: any) => (
-                <div key={c.id} className="rounded-lg border border-border bg-card p-4">
+                <Link key={c.id} to="/estudiante/clase/$classId" params={{ classId: c.id }}
+                  className="group rounded-lg border border-border bg-card p-4 transition hover:border-primary hover:shadow-sm">
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">{c.subjects?.name}</div>
                   <div className="mt-1 font-medium">{c.name}</div>
-                  <div className="mt-2 text-2xl font-display font-semibold">
-                    {c.pct == null ? "—" : `${c.pct}%`}
-                    <span className="ml-2 text-xs font-normal text-muted-foreground">({c.count} nota{c.count === 1 ? "" : "s"})</span>
+                  <div className="mt-2 flex items-end justify-between">
+                    <div className="text-2xl font-display font-semibold">
+                      {c.pct == null ? "—" : `${c.pct}%`}
+                      <span className="ml-2 text-xs font-normal text-muted-foreground">({c.count} nota{c.count === 1 ? "" : "s"})</span>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-xs text-primary opacity-0 transition group-hover:opacity-100">
+                      <BookOpen className="h-3.5 w-3.5" /> Aula
+                    </span>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </section>
