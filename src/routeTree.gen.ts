@@ -9,8 +9,50 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as OfertaAcademicaRouteImport } from './routes/oferta-academica'
+import { Route as InstitucionalRouteImport } from './routes/institucional'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AdmisionesRouteImport } from './routes/admisiones'
 import { Route as IndexRouteImport } from './routes/index'
 
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfertaAcademicaRoute = OfertaAcademicaRouteImport.update({
+  id: '/oferta-academica',
+  path: '/oferta-academica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstitucionalRoute = InstitucionalRouteImport.update({
+  id: '/institucional',
+  path: '/institucional',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactoRoute = ContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdmisionesRoute = AdmisionesRouteImport.update({
+  id: '/admisiones',
+  path: '/admisiones',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +61,130 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admisiones': typeof AdmisionesRoute
+  '/auth': typeof AuthRoute
+  '/contacto': typeof ContactoRoute
+  '/dashboard': typeof DashboardRoute
+  '/institucional': typeof InstitucionalRoute
+  '/oferta-academica': typeof OfertaAcademicaRoute
+  '/reset-password': typeof ResetPasswordRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admisiones': typeof AdmisionesRoute
+  '/auth': typeof AuthRoute
+  '/contacto': typeof ContactoRoute
+  '/dashboard': typeof DashboardRoute
+  '/institucional': typeof InstitucionalRoute
+  '/oferta-academica': typeof OfertaAcademicaRoute
+  '/reset-password': typeof ResetPasswordRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admisiones': typeof AdmisionesRoute
+  '/auth': typeof AuthRoute
+  '/contacto': typeof ContactoRoute
+  '/dashboard': typeof DashboardRoute
+  '/institucional': typeof InstitucionalRoute
+  '/oferta-academica': typeof OfertaAcademicaRoute
+  '/reset-password': typeof ResetPasswordRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admisiones'
+    | '/auth'
+    | '/contacto'
+    | '/dashboard'
+    | '/institucional'
+    | '/oferta-academica'
+    | '/reset-password'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admisiones'
+    | '/auth'
+    | '/contacto'
+    | '/dashboard'
+    | '/institucional'
+    | '/oferta-academica'
+    | '/reset-password'
+  id:
+    | '__root__'
+    | '/'
+    | '/admisiones'
+    | '/auth'
+    | '/contacto'
+    | '/dashboard'
+    | '/institucional'
+    | '/oferta-academica'
+    | '/reset-password'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdmisionesRoute: typeof AdmisionesRoute
+  AuthRoute: typeof AuthRoute
+  ContactoRoute: typeof ContactoRoute
+  DashboardRoute: typeof DashboardRoute
+  InstitucionalRoute: typeof InstitucionalRoute
+  OfertaAcademicaRoute: typeof OfertaAcademicaRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oferta-academica': {
+      id: '/oferta-academica'
+      path: '/oferta-academica'
+      fullPath: '/oferta-academica'
+      preLoaderRoute: typeof OfertaAcademicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/institucional': {
+      id: '/institucional'
+      path: '/institucional'
+      fullPath: '/institucional'
+      preLoaderRoute: typeof InstitucionalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contacto': {
+      id: '/contacto'
+      path: '/contacto'
+      fullPath: '/contacto'
+      preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admisiones': {
+      id: '/admisiones'
+      path: '/admisiones'
+      fullPath: '/admisiones'
+      preLoaderRoute: typeof AdmisionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,17 +197,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdmisionesRoute: AdmisionesRoute,
+  AuthRoute: AuthRoute,
+  ContactoRoute: ContactoRoute,
+  DashboardRoute: DashboardRoute,
+  InstitucionalRoute: InstitucionalRoute,
+  OfertaAcademicaRoute: OfertaAcademicaRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
