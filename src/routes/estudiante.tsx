@@ -1,11 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
 import { getStudentOverview } from "@/lib/academic.functions";
-import { CalendarClock, GraduationCap, CheckCircle2 } from "lucide-react";
+import { CalendarClock, GraduationCap, CheckCircle2, BookOpen } from "lucide-react";
 
 export const Route = createFileRoute("/estudiante")({
   head: () => ({ meta: [{ title: "Estudiante — Class Center" }] }),
