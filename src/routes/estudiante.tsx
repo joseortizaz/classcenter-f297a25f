@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
 import { getStudentOverview } from "@/lib/academic.functions";
 import { CalendarClock, GraduationCap, CheckCircle2, BookOpen } from "lucide-react";
+import { ReportCardButton } from "@/components/report-card-button";
 
 export const Route = createFileRoute("/estudiante")({
   head: () => ({ meta: [{ title: "Estudiante — Class Center" }] }),
@@ -20,10 +21,10 @@ function StudentHome() {
   const { data } = useQuery({
     queryKey: ["student-overview"], queryFn: () => fn({ data: {} }), enabled: !!user,
   });
-  return <StudentDashboard data={data} title="Mi panel" subtitle="Resumen académico." />;
+  return <StudentDashboard data={data} title="Mi panel" subtitle="Resumen académico." studentId={user?.id} />;
 }
 
-export function StudentDashboard({ data, title, subtitle, back }: { data: any; title: string; subtitle?: string; back?: string }) {
+export function StudentDashboard({ data, title, subtitle, back, studentId }: { data: any; title: string; subtitle?: string; back?: string; studentId?: string }) {
   const upcoming = useMemo(() => {
     if (!data) return [];
     const now = new Date(); const in7 = new Date(now.getTime() + 7 * 86400000);
@@ -57,7 +58,7 @@ export function StudentDashboard({ data, title, subtitle, back }: { data: any; t
   }, [data]);
 
   return (
-    <AppShell title={title} subtitle={subtitle} back={back}>
+    <AppShell title={title} subtitle={subtitle} back={back} actions={studentId ? <ReportCardButton studentId={studentId} /> : undefined}>
       {!data ? (
         <div className="text-muted-foreground">Cargando…</div>
       ) : (
