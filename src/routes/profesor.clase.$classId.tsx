@@ -25,7 +25,7 @@ function ClassDetail() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   useEffect(() => { if (!loading && !user) navigate({ to: "/auth" }); }, [user, loading, navigate]);
-  const [tab, setTab] = useState<Tab>("asistencia");
+  const [tab, setTab] = useState<Tab>("aula");
 
   const fnDetail = useServerFn(getClassDetail);
   const { data } = useQuery({
