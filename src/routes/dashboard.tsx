@@ -1,9 +1,12 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 import { useTenant } from "@/lib/tenant-context";
 import { supabase } from "@/integrations/supabase/client";
-import { GraduationCap, LogOut, BookOpen, ClipboardList, Users, Wallet, MessagesSquare, HeartPulse, Shield } from "lucide-react";
+import { getMyRoles } from "@/lib/academic.functions";
+import { GraduationCap, LogOut, BookOpen, Users, MessagesSquare, HeartPulse, Shield, UserCog, School } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard")({
@@ -15,6 +18,10 @@ function Dashboard() {
   const { user, loading } = useAuth();
   const { tenant } = useTenant();
   const navigate = useNavigate();
+  const fnRoles = useServerFn(getMyRoles);
+  const { data: roleInfo } = useQuery({
+    queryKey: ["my-roles"], queryFn: () => fnRoles(), enabled: !!user, retry: false,
+  });
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/auth" });
@@ -31,6 +38,19 @@ function Dashboard() {
   }
 
   const name = (user.user_metadata?.full_name as string | undefined) ?? user.email;
+  const roles = roleInfo?.roles ?? [];
+  const has = (r: string) => roles.includes(r);
+  const isAdmin = has("admin") || has("super_admin");
+
+  const cards = [
+    isAdmin && { to: "/admin", icon: Shield, title: "Administración", desc: "Usuarios, anuncios y contacto.", color: "primary" as const },
+    isAdmin && { to: "/admin/academico", icon: School, title: "Gestión Académica", desc: "Períodos, asignaturas, clases y matrículas.", color: "primary" as const },
+    has("teacher") && { to: "/profesor", icon: BookOpen, title: "Mis Clases", desc: "Asistencia, tareas y calificaciones.", color: "primary" as const },
+    has("student") && { to: "/estudiante", icon: GraduationCap, title: "Mi Panel Académico", desc: "Tareas, notas y asistencia.", color: "primary" as const },
+    has("parent") && { to: "/padre", icon: Users, title: "Portal de Padres", desc: "Sigue el progreso de tus hijos.", color: "primary" as const },
+    has("psychologist") && { to: "/bienestar", icon: HeartPulse, title: "Bienestar Psicológico", desc: "Fichas, bitácora cifrada y derivaciones.", color: "wellbeing" as const },
+    { to: "/mensajes", icon: MessagesSquare, title: "Mensajes", desc: "Comunicación con la comunidad escolar.", color: "primary" as const },
+  ].filter(Boolean) as { to: string; icon: any; title: string; desc: string; color: "primary" | "wellbeing" }[];
 
   return (
     <div className="min-h-screen bg-background">
@@ -45,17 +65,12 @@ function Dashboard() {
               <div className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Portal Privado</div>
             </div>
           </Link>
-          <div className="flex items-center gap-2">
-            <Link to="/admin" className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted">
-              <Shield className="h-4 w-4" /> Admin
-            </Link>
-            <button
-              onClick={logout}
-              className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
-            >
-              <LogOut className="h-4 w-4" /> Salir
-            </button>
-          </div>
+          <button
+            onClick={logout}
+            className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
+          >
+            <LogOut className="h-4 w-4" /> Salir
+          </button>
         </div>
       </header>
 
@@ -63,56 +78,33 @@ function Dashboard() {
         <div className="text-xs uppercase tracking-[0.18em] text-accent-foreground">Tu panel</div>
         <h1 className="mt-2 font-display text-4xl font-semibold">Hola, {name}</h1>
         <p className="mt-2 text-muted-foreground">
-          Estamos preparando tus módulos. Pronto verás aquí toda tu actividad escolar.
+          {roles.length === 0
+            ? "Aún no tienes un rol asignado. Pídele a un administrador del colegio que te asigne uno."
+            : <>Roles activos: <span className="font-medium text-foreground">{roles.join(", ")}</span></>}
         </p>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {modules.map((m) => (
-            <ComingSoonCard key={m.title} {...m} />
+          {cards.map((c) => (
+            <Link
+              key={c.to}
+              to={c.to as any}
+              className={`group rounded-xl border p-6 transition hover:shadow-sm ${
+                c.color === "wellbeing"
+                  ? "border-wellbeing/30 bg-wellbeing/5 hover:border-wellbeing/60 hover:bg-wellbeing/10"
+                  : "border-border bg-card hover:border-primary/40"
+              }`}
+            >
+              <div className={`flex h-10 w-10 items-center justify-center rounded-md ${
+                c.color === "wellbeing" ? "bg-wellbeing text-wellbeing-foreground" : "bg-primary/10 text-primary"
+              }`}>
+                <c.icon className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 font-display text-lg font-semibold">{c.title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{c.desc}</p>
+            </Link>
           ))}
         </div>
-
-        <Link
-          to="/bienestar"
-          className="mt-10 block rounded-2xl border border-wellbeing/30 bg-wellbeing/5 p-6 transition hover:border-wellbeing/60 hover:bg-wellbeing/10"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-wellbeing text-wellbeing-foreground">
-              <HeartPulse className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="font-display text-lg font-semibold">Bienestar Psicológico</h2>
-              <p className="text-sm text-muted-foreground">
-                Fichas, bitácora cifrada AES-256, semáforo y derivaciones con firma digital.
-              </p>
-            </div>
-          </div>
-        </Link>
-
       </main>
-    </div>
-  );
-}
-
-const modules = [
-  { icon: BookOpen, title: "Académico", desc: "Calificaciones, boletas y asistencia." },
-  { icon: ClipboardList, title: "Aula Virtual", desc: "Materiales, tareas y foros." },
-  { icon: Wallet, title: "Finanzas", desc: "Estado de cuenta y recibos." },
-  { icon: MessagesSquare, title: "Comunicación", desc: "Mensajes con profesores y administración." },
-  { icon: Users, title: "Gestión de Clases", desc: "Para el equipo docente." },
-];
-
-function ComingSoonCard({ icon: Icon, title, desc }: typeof modules[number]) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-6">
-      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary">
-        <Icon className="h-5 w-5" />
-      </div>
-      <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
-      <div className="mt-4 inline-block rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-secondary-foreground">
-        Próximamente
-      </div>
     </div>
   );
 }
