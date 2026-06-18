@@ -25,6 +25,12 @@ function AdminAcademico() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   useEffect(() => { if (!loading && !user) navigate({ to: "/auth" }); }, [user, loading, navigate]);
+  useEffect(() => {
+    if (!user) return;
+    supabase.rpc("is_super_admin", { _user_id: user.id }).then(({ data }) => {
+      if (data) navigate({ to: "/admin/inquilinos", replace: true });
+    });
+  }, [user, navigate]);
   const [tab, setTab] = useState<Tab>("clases");
 
   const TABS: { id: Tab; label: string }[] = [
