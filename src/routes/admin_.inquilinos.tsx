@@ -36,7 +36,22 @@ function TenantsPanel() {
   const [creating, setCreating] = useState(false);
   const [q, setQ] = useState("");
 
+  const [isSuper, setIsSuper] = useState<boolean | null>(null);
+
   useEffect(() => { if (!loading && !user) navigate({ to: "/auth" }); }, [user, loading, navigate]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!user) { setIsSuper(null); return; }
+    (async () => {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { data } = await supabase.rpc("is_super_admin", { _user_id: user.id });
+      if (cancelled) return;
+      if (data === true) setIsSuper(true);
+      else { setIsSuper(false); navigate({ to: "/dashboard", replace: true }); }
+    })();
+    return () => { cancelled = true; };
+  }, [user, navigate]);
 
   const fnList = useServerFn(listTenants);
   const fnCreate = useServerFn(createTenant);
@@ -44,7 +59,7 @@ function TenantsPanel() {
   const fnToggle = useServerFn(setTenantActive);
 
   const { data: tenants = [], isLoading, isError, error } = useQuery({
-    queryKey: ["super-tenants"], queryFn: () => fnList(), enabled: !!user, retry: false,
+    queryKey: ["super-tenants"], queryFn: () => fnList(), enabled: !!user && isSuper === true, retry: false,
   });
 
   const create = useMutation({
