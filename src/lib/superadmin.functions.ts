@@ -131,10 +131,11 @@ export const uploadTenantAsset = createServerFn({ method: "POST" })
     const signed = await supabaseAdmin.storage.from("tenant-assets").createSignedUrl(path, SIGNED_TTL);
     if (signed.error || !signed.data?.signedUrl) throw new Error(signed.error?.message ?? "No se generó URL");
 
-    const column = data.kind === "logo" ? "logo_url" : "hero_image_url";
+    const update: Record<string, string> = {};
+    update[data.kind === "logo" ? "logo_url" : "hero_image_url"] = signed.data.signedUrl;
     const { error: updErr } = await supabaseAdmin
       .from("tenants")
-      .update({ [column]: signed.data.signedUrl })
+      .update(update as any)
       .eq("id", data.tenant_id);
     if (updErr) throw new Error(updErr.message);
 
