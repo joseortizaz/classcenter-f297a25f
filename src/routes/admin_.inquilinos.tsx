@@ -216,13 +216,15 @@ function TenantsPanel() {
   );
 }
 
-function TenantDialog({ title, initial, onClose, onSubmit, busy, slugLocked }: {
+function TenantDialog({ title, initial, onClose, onSubmit, busy, slugLocked, tenantId, onUploaded }: {
   title: string;
   initial: typeof empty;
   onClose: () => void;
   onSubmit: (d: typeof empty) => void;
   busy?: boolean;
   slugLocked?: boolean;
+  tenantId?: string;
+  onUploaded?: (kind: "logo" | "hero", url: string) => void;
 }) {
   const [form, setForm] = useState(initial);
   const set = (k: keyof typeof empty, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -268,10 +270,30 @@ function TenantDialog({ title, initial, onClose, onSubmit, busy, slugLocked }: {
               <input value={form.accent_color} onChange={(e) => set("accent_color", e.target.value)} className="input" />
             </div>
           </Field>
-          <Field label="URL del logo" className="sm:col-span-2">
+
+          <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2">
+            <AssetUploader
+              kind="logo" label="Logo"
+              hint="PNG, JPG, WEBP o SVG · máx. 1 MB"
+              currentUrl={form.logo_url}
+              tenantId={tenantId}
+              onUrl={(u) => { set("logo_url", u); onUploaded?.("logo", u); }}
+              previewClass="h-16 w-16 object-contain bg-muted/40"
+            />
+            <AssetUploader
+              kind="hero" label="Imagen hero"
+              hint="PNG, JPG o WEBP · máx. 3 MB"
+              currentUrl={form.hero_image_url}
+              tenantId={tenantId}
+              onUrl={(u) => { set("hero_image_url", u); onUploaded?.("hero", u); }}
+              previewClass="h-16 w-full object-cover bg-muted/40"
+            />
+          </div>
+
+          <Field label="URL del logo (opcional, se llena con la carga)" className="sm:col-span-2">
             <input value={form.logo_url} onChange={(e) => set("logo_url", e.target.value)} className="input" placeholder="https://..." />
           </Field>
-          <Field label="URL imagen hero" className="sm:col-span-2">
+          <Field label="URL imagen hero (opcional, se llena con la carga)" className="sm:col-span-2">
             <input value={form.hero_image_url} onChange={(e) => set("hero_image_url", e.target.value)} className="input" placeholder="https://..." />
           </Field>
 
