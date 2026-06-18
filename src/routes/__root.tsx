@@ -78,15 +78,32 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-function getTenantSlug(): string {
-  if (typeof window === "undefined") return "demo";
-  const host = window.location.hostname;
-  // In dev / preview / .lovable.app, default to "demo" tenant
+function slugFromHost(host: string): string {
   const parts = host.split(".");
   if (host === "localhost" || host.endsWith(".lovable.app") || host.endsWith(".lovable.dev") || parts.length < 3) {
     return "demo";
   }
   return parts[0];
+}
+
+function getTenantSlug(search?: Record<string, unknown>): string {
+  // 1. ?tenant=<slug> in URL (works in SSR via search arg, and in browser)
+  const fromSearch = search?.tenant;
+  if (typeof fromSearch === "string" && fromSearch.trim()) {
+    const slug = fromSearch.trim();
+    if (typeof window !== "undefined") {
+      try { localStorage.setItem("preview_tenant", slug); } catch {}
+    }
+    return slug;
+  }
+  if (typeof window === "undefined") return "demo";
+  // 2. Persisted preview override
+  try {
+    const stored = localStorage.getItem("preview_tenant");
+    if (stored) return stored;
+  } catch {}
+  // 3. Subdomain
+  return slugFromHost(window.location.hostname);
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -107,9 +124,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [{ rel: "stylesheet", href: appCss }],
   }),
-  beforeLoad: () => ({ tenantSlug: getTenantSlug() }),
-  loader: async ({ context }) => {
-    const slug = getTenantSlug();
+  validateSearch: (search: Record<string, unknown>) => ({
+    tenant: typeof search.tenant === "string" ? (search.tenant as string) : undefined,
+  }),
+  beforeLoad: ({ search }) => ({ tenantSlug: getTenantSlug(search as Record<string, unknown>) }),
+  loaderDeps: ({ search }) => ({ tenant: (search as { tenant?: string }).tenant }),
+  loader: async ({ context, deps }) => {
+    const slug = getTenantSlug({ tenant: deps.tenant });
     const bundle = await context.queryClient.ensureQueryData({
       queryKey: ["tenant", slug],
       queryFn: () => getTenantBundle({ data: { slug } }),
