@@ -4,9 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 import {
-  listTenants, createTenant, updateTenant, setTenantActive,
+  listTenants, createTenant, updateTenant, setTenantActive, uploadTenantAsset,
 } from "@/lib/superadmin.functions";
-import { ArrowLeft, Building2, Plus, Power, PowerOff, Pencil, X, Users, GraduationCap, Search } from "lucide-react";
+import { ArrowLeft, Building2, Plus, Power, PowerOff, Pencil, X, Users, GraduationCap, Search, Upload, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin_/inquilinos")({
@@ -207,6 +207,8 @@ function TenantsPanel() {
             logo_url: editing.logo_url ?? "", hero_image_url: editing.hero_image_url ?? "",
           }}
           slugLocked
+          tenantId={editing.id}
+          onUploaded={() => qc.invalidateQueries({ queryKey: ["super-tenants"] })}
           onClose={() => setEditing(null)}
           onSubmit={(d) => update.mutate({ id: editing.id, ...d })}
           busy={update.isPending}
@@ -216,13 +218,15 @@ function TenantsPanel() {
   );
 }
 
-function TenantDialog({ title, initial, onClose, onSubmit, busy, slugLocked }: {
+function TenantDialog({ title, initial, onClose, onSubmit, busy, slugLocked, tenantId, onUploaded }: {
   title: string;
   initial: typeof empty;
   onClose: () => void;
   onSubmit: (d: typeof empty) => void;
   busy?: boolean;
   slugLocked?: boolean;
+  tenantId?: string;
+  onUploaded?: (kind: "logo" | "hero", url: string) => void;
 }) {
   const [form, setForm] = useState(initial);
   const set = (k: keyof typeof empty, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -268,10 +272,30 @@ function TenantDialog({ title, initial, onClose, onSubmit, busy, slugLocked }: {
               <input value={form.accent_color} onChange={(e) => set("accent_color", e.target.value)} className="input" />
             </div>
           </Field>
-          <Field label="URL del logo" className="sm:col-span-2">
+
+          <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2">
+            <AssetUploader
+              kind="logo" label="Logo"
+              hint="PNG, JPG, WEBP o SVG · máx. 1 MB"
+              currentUrl={form.logo_url}
+              tenantId={tenantId}
+              onUrl={(u) => { set("logo_url", u); onUploaded?.("logo", u); }}
+              previewClass="h-16 w-16 object-contain bg-muted/40"
+            />
+            <AssetUploader
+              kind="hero" label="Imagen hero"
+              hint="PNG, JPG o WEBP · máx. 3 MB"
+              currentUrl={form.hero_image_url}
+              tenantId={tenantId}
+              onUrl={(u) => { set("hero_image_url", u); onUploaded?.("hero", u); }}
+              previewClass="h-16 w-full object-cover bg-muted/40"
+            />
+          </div>
+
+          <Field label="URL del logo (opcional, se llena con la carga)" className="sm:col-span-2">
             <input value={form.logo_url} onChange={(e) => set("logo_url", e.target.value)} className="input" placeholder="https://..." />
           </Field>
-          <Field label="URL imagen hero" className="sm:col-span-2">
+          <Field label="URL imagen hero (opcional, se llena con la carga)" className="sm:col-span-2">
             <input value={form.hero_image_url} onChange={(e) => set("hero_image_url", e.target.value)} className="input" placeholder="https://..." />
           </Field>
 
@@ -294,5 +318,88 @@ function Field({ label, children, className }: { label: string; children: React.
       <div className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</div>
       {children}
     </label>
+  );
+}
+
+const LIMITS = {
+  logo: { max: 1 * 1024 * 1024, types: ["image/png", "image/jpeg", "image/webp", "image/svg+xml"], accept: ".png,.jpg,.jpeg,.webp,.svg" },
+  hero: { max: 3 * 1024 * 1024, types: ["image/png", "image/jpeg", "image/webp"], accept: ".png,.jpg,.jpeg,.webp" },
+};
+
+function AssetUploader({ kind, label, hint, currentUrl, tenantId, onUrl, previewClass }: {
+  kind: "logo" | "hero";
+  label: string;
+  hint: string;
+  currentUrl: string;
+  tenantId?: string;
+  onUrl: (url: string) => void;
+  previewClass: string;
+}) {
+  const fnUpload = useServerFn(uploadTenantAsset);
+  const [busy, setBusy] = useState(false);
+  const limits = LIMITS[kind];
+
+  const handle = async (file: File) => {
+    if (!tenantId) {
+      toast.error("Guarda el inquilino primero, luego carga la imagen.");
+      return;
+    }
+    if (!limits.types.includes(file.type)) {
+      toast.error(`Formato no permitido. Usa: ${limits.accept}`);
+      return;
+    }
+    if (file.size > limits.max) {
+      toast.error(`Excede el máximo de ${Math.round(limits.max / 1024 / 1024)} MB`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const buf = await file.arrayBuffer();
+      // base64 encode in chunks (avoid call stack issues on large files)
+      let bin = "";
+      const bytes = new Uint8Array(buf);
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)));
+      }
+      const b64 = btoa(bin);
+      const res = await fnUpload({
+        data: {
+          tenant_id: tenantId, kind, filename: file.name,
+          content_type: file.type, data_base64: b64,
+        },
+      });
+      onUrl(res.url);
+      toast.success(`${label} cargado`);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Error al cargar");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rounded-md border border-border p-3">
+      <div className="mb-2 flex items-center justify-between">
+        <div>
+          <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</div>
+          <div className="text-[11px] text-muted-foreground">{hint}</div>
+        </div>
+        <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium hover:bg-muted ${busy ? "opacity-60 pointer-events-none" : ""}`}>
+          <Upload className="h-3.5 w-3.5" /> {busy ? "Subiendo…" : "Subir"}
+          <input
+            type="file" className="hidden" accept={limits.accept}
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) handle(f); e.target.value = ""; }}
+          />
+        </label>
+      </div>
+      {currentUrl ? (
+        <img src={currentUrl} alt={label} className={`rounded ${previewClass}`} />
+      ) : (
+        <div className={`flex items-center justify-center rounded text-muted-foreground ${previewClass}`}>
+          <ImageIcon className="h-5 w-5" />
+        </div>
+      )}
+    </div>
   );
 }

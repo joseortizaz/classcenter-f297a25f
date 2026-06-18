@@ -146,9 +146,13 @@ function RootComponent() {
     return () => sub.subscription.unsubscribe();
   }, [router, queryClient]);
 
+  const tenant = (bundle as TenantBundle)?.tenant;
+  const themeCss = tenant ? `:root{${tenant.primary_color ? `--primary:${tenant.primary_color};` : ""}${tenant.accent_color ? `--accent:${tenant.accent_color};` : ""}}` : "";
+
   return (
     <QueryClientProvider client={queryClient}>
       <TenantContext.Provider value={bundle as TenantBundle}>
+        {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
         <Outlet />
         <Toaster richColors position="top-right" />
       </TenantContext.Provider>
