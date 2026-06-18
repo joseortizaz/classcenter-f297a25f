@@ -320,3 +320,86 @@ function Field({ label, children, className }: { label: string; children: React.
     </label>
   );
 }
+
+const LIMITS = {
+  logo: { max: 1 * 1024 * 1024, types: ["image/png", "image/jpeg", "image/webp", "image/svg+xml"], accept: ".png,.jpg,.jpeg,.webp,.svg" },
+  hero: { max: 3 * 1024 * 1024, types: ["image/png", "image/jpeg", "image/webp"], accept: ".png,.jpg,.jpeg,.webp" },
+};
+
+function AssetUploader({ kind, label, hint, currentUrl, tenantId, onUrl, previewClass }: {
+  kind: "logo" | "hero";
+  label: string;
+  hint: string;
+  currentUrl: string;
+  tenantId?: string;
+  onUrl: (url: string) => void;
+  previewClass: string;
+}) {
+  const fnUpload = useServerFn(uploadTenantAsset);
+  const [busy, setBusy] = useState(false);
+  const limits = LIMITS[kind];
+
+  const handle = async (file: File) => {
+    if (!tenantId) {
+      toast.error("Guarda el inquilino primero, luego carga la imagen.");
+      return;
+    }
+    if (!limits.types.includes(file.type)) {
+      toast.error(`Formato no permitido. Usa: ${limits.accept}`);
+      return;
+    }
+    if (file.size > limits.max) {
+      toast.error(`Excede el máximo de ${Math.round(limits.max / 1024 / 1024)} MB`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const buf = await file.arrayBuffer();
+      // base64 encode in chunks (avoid call stack issues on large files)
+      let bin = "";
+      const bytes = new Uint8Array(buf);
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)));
+      }
+      const b64 = btoa(bin);
+      const res = await fnUpload({
+        data: {
+          tenant_id: tenantId, kind, filename: file.name,
+          content_type: file.type, data_base64: b64,
+        },
+      });
+      onUrl(res.url);
+      toast.success(`${label} cargado`);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Error al cargar");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rounded-md border border-border p-3">
+      <div className="mb-2 flex items-center justify-between">
+        <div>
+          <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</div>
+          <div className="text-[11px] text-muted-foreground">{hint}</div>
+        </div>
+        <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium hover:bg-muted ${busy ? "opacity-60 pointer-events-none" : ""}`}>
+          <Upload className="h-3.5 w-3.5" /> {busy ? "Subiendo…" : "Subir"}
+          <input
+            type="file" className="hidden" accept={limits.accept}
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) handle(f); e.target.value = ""; }}
+          />
+        </label>
+      </div>
+      {currentUrl ? (
+        <img src={currentUrl} alt={label} className={`rounded ${previewClass}`} />
+      ) : (
+        <div className={`flex items-center justify-center rounded text-muted-foreground ${previewClass}`}>
+          <ImageIcon className="h-5 w-5" />
+        </div>
+      )}
+    </div>
+  );
+}
