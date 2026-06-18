@@ -27,7 +27,11 @@ function AuthPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/dashboard" });
+    if (loading || !user) return;
+    (async () => {
+      const { data: isSuper } = await supabase.rpc("is_super_admin", { _user_id: user.id });
+      navigate({ to: isSuper ? "/admin/inquilinos" : "/dashboard" });
+    })();
   }, [user, loading, navigate]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {

@@ -25,7 +25,12 @@ function Dashboard() {
   });
 
   useEffect(() => {
-    if (!loading && !user) navigate({ to: "/auth" });
+    if (loading) return;
+    if (!user) { navigate({ to: "/auth" }); return; }
+    (async () => {
+      const { data: isSuper } = await supabase.rpc("is_super_admin", { _user_id: user.id });
+      if (isSuper) navigate({ to: "/admin/inquilinos" });
+    })();
   }, [user, loading, navigate]);
 
   async function logout() {
