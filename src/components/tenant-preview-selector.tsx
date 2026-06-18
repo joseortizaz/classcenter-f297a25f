@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { listPublicTenants } from "@/lib/tenant.functions";
 import { useTenant } from "@/lib/tenant-context";
@@ -25,7 +25,6 @@ function isPreviewHost(): boolean {
 export function TenantPreviewSelector() {
   const [enabled, setEnabled] = useState(false);
   const navigate = useNavigate({ from: "/" });
-  const search = useSearch({ from: "__root__" });
   const { tenant } = useTenant();
   const currentSlug = tenant?.slug ?? "demo";
 
@@ -44,15 +43,12 @@ export function TenantPreviewSelector() {
 
   const handleChange = (slug: string) => {
     if (slug === currentSlug) return;
-    // Actualizar query param y forzar recarga para que __root__ loader vuelva a cargar tenant
-    navigate({
-      search: (prev: Record<string, unknown>) => ({ ...prev, tenant: slug }),
-    });
-    // Invalidar localStorage para consistencia
     try {
       localStorage.setItem("preview_tenant", slug);
     } catch {}
-    // Recargar para que el loader de __root__ se ejecute con el nuevo tenant
+    navigate({
+      search: (prev: Record<string, unknown>) => ({ ...prev, tenant: slug }),
+    });
     window.location.reload();
   };
 
