@@ -79,6 +79,11 @@ function AdminPanel() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="mb-4 flex justify-end">
+          <Link to="/admin/inquilinos" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3.5 py-2 text-sm font-medium hover:bg-muted">
+            <Shield className="h-4 w-4" /> Gestionar inquilinos
+          </Link>
+        </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat icon={Users} label="Usuarios" value="—" />
           <Stat icon={Megaphone} label="Anuncios" value={summary?.announcements ?? "—"} />
