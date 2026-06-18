@@ -207,6 +207,8 @@ function TenantsPanel() {
             logo_url: editing.logo_url ?? "", hero_image_url: editing.hero_image_url ?? "",
           }}
           slugLocked
+          tenantId={editing.id}
+          onUploaded={() => qc.invalidateQueries({ queryKey: ["super-tenants"] })}
           onClose={() => setEditing(null)}
           onSubmit={(d) => update.mutate({ id: editing.id, ...d })}
           busy={update.isPending}
