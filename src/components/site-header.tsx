@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useTenant } from "@/lib/tenant-context";
 import { GraduationCap, Menu, X } from "lucide-react";
 import { useState } from "react";
+import { TenantPreviewSelector } from "@/components/tenant-preview-selector";
 
 const nav = [
   { to: "/", label: "Inicio" },

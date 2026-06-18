@@ -67,7 +67,7 @@ export function TenantPreviewSelector() {
           <SelectValue placeholder="Seleccionar…" />
         </SelectTrigger>
         <SelectContent>
-          {tenants.map((t) => (
+          {tenants.map((t: { slug: string; name: string }) => (
             <SelectItem key={t.slug} value={t.slug} className="text-xs">
               {t.name}
             </SelectItem>

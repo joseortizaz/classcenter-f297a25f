@@ -67,6 +67,18 @@ export const getTenantBundle = createServerFn({ method: "GET" })
     };
   });
 
+export const listPublicTenants = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const supabase = publicClient();
+    const { data, error } = await supabase
+      .from("tenants")
+      .select("slug,name")
+      .eq("is_active", true)
+      .order("name", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as Array<{ slug: string; name: string }>;
+  });
+
 const contactSchema = z.object({
   tenantId: z.string().uuid(),
   name: z.string().trim().min(1).max(120),
