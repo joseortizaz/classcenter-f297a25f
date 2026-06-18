@@ -1074,6 +1074,7 @@ export type Database = {
           created_at: string
           hero_image_url: string | null
           id: string
+          is_active: boolean
           logo_url: string | null
           name: string
           primary_color: string | null
@@ -1089,6 +1090,7 @@ export type Database = {
           created_at?: string
           hero_image_url?: string | null
           id?: string
+          is_active?: boolean
           logo_url?: string | null
           name: string
           primary_color?: string | null
@@ -1104,6 +1106,7 @@ export type Database = {
           created_at?: string
           hero_image_url?: string | null
           id?: string
+          is_active?: boolean
           logo_url?: string | null
           name?: string
           primary_color?: string | null
@@ -1414,6 +1417,7 @@ export type Database = {
         Args: { _parent: string; _student: string }
         Returns: boolean
       }
+      is_super_admin: { Args: { _user_id: string }; Returns: boolean }
       is_teacher_of_class: {
         Args: { _class: string; _user: string }
         Returns: boolean
