@@ -1,0 +1,298 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useAuth } from "@/hooks/use-auth";
+import {
+  listTenants, createTenant, updateTenant, setTenantActive,
+} from "@/lib/superadmin.functions";
+import { ArrowLeft, Building2, Plus, Power, PowerOff, Pencil, X, Users, GraduationCap, Search } from "lucide-react";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/admin_/inquilinos")({
+  head: () => ({ meta: [{ title: "Inquilinos — Super Admin" }] }),
+  component: TenantsPanel,
+});
+
+type TenantRow = {
+  id: string; name: string; slug: string; tagline: string | null;
+  contact_email: string | null; contact_phone: string | null; address: string | null;
+  primary_color: string | null; accent_color: string | null;
+  logo_url: string | null; hero_image_url: string | null;
+  is_active: boolean; created_at: string;
+  _users: number; _classes: number;
+};
+
+const empty = {
+  name: "", slug: "", tagline: "", contact_email: "", contact_phone: "", address: "",
+  primary_color: "#0F2A4A", accent_color: "#C9A66B", logo_url: "", hero_image_url: "",
+};
+
+function TenantsPanel() {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [editing, setEditing] = useState<TenantRow | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [q, setQ] = useState("");
+
+  useEffect(() => { if (!loading && !user) navigate({ to: "/auth" }); }, [user, loading, navigate]);
+
+  const fnList = useServerFn(listTenants);
+  const fnCreate = useServerFn(createTenant);
+  const fnUpdate = useServerFn(updateTenant);
+  const fnToggle = useServerFn(setTenantActive);
+
+  const { data: tenants = [], isLoading, isError, error } = useQuery({
+    queryKey: ["super-tenants"], queryFn: () => fnList(), enabled: !!user, retry: false,
+  });
+
+  const create = useMutation({
+    mutationFn: (d: any) => fnCreate({ data: d }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["super-tenants"] }); setCreating(false); toast.success("Inquilino creado"); },
+    onError: (e: any) => toast.error(e.message ?? "Error"),
+  });
+  const update = useMutation({
+    mutationFn: (d: any) => fnUpdate({ data: d }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["super-tenants"] }); setEditing(null); toast.success("Inquilino actualizado"); },
+    onError: (e: any) => toast.error(e.message ?? "Error"),
+  });
+  const toggle = useMutation({
+    mutationFn: (v: any) => fnToggle({ data: v }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["super-tenants"] }),
+    onError: (e: any) => toast.error(e.message ?? "Error"),
+  });
+
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!term) return tenants as TenantRow[];
+    return (tenants as TenantRow[]).filter((t) =>
+      t.name.toLowerCase().includes(term) || t.slug.toLowerCase().includes(term) || (t.contact_email ?? "").toLowerCase().includes(term)
+    );
+  }, [tenants, q]);
+
+  if (isError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <div className="max-w-md text-center">
+          <Building2 className="mx-auto h-10 w-10 text-muted-foreground" />
+          <h1 className="mt-3 font-display text-2xl">Acceso restringido</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{(error as any)?.message ?? "Solo super administradores."}</p>
+          <Link to="/dashboard" className="mt-4 inline-block text-sm font-medium text-primary hover:underline">Volver al panel</Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-muted/30">
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link to="/admin" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" /> Administración
+          </Link>
+          <div className="flex items-center gap-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <Building2 className="h-5 w-5" />
+            </div>
+            <div className="leading-tight">
+              <div className="font-display text-base font-semibold">Inquilinos</div>
+              <div className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Super Admin</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="font-display text-2xl">Gestión de inquilinos</h1>
+            <p className="text-sm text-muted-foreground">Crea, edita, activa o desactiva colegios del sistema.</p>
+          </div>
+          <button onClick={() => setCreating(true)} className="inline-flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+            <Plus className="h-4 w-4" /> Nuevo inquilino
+          </button>
+        </div>
+
+        <div className="mb-4 relative max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={q} onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar por nombre, slug o email"
+            className="w-full rounded-md border border-border bg-card pl-9 pr-3 py-2 text-sm"
+          />
+        </div>
+
+        {isLoading ? (
+          <div className="text-sm text-muted-foreground">Cargando…</div>
+        ) : (
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Inquilino</th>
+                  <th className="px-4 py-3 font-medium">Contacto</th>
+                  <th className="px-4 py-3 font-medium text-center">Usuarios</th>
+                  <th className="px-4 py-3 font-medium text-center">Clases</th>
+                  <th className="px-4 py-3 font-medium">Estado</th>
+                  <th className="px-4 py-3 font-medium text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.length === 0 && (
+                  <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">Sin resultados.</td></tr>
+                )}
+                {filtered.map((t) => (
+                  <tr key={t.id} className="border-t border-border">
+                    <td className="px-4 py-3">
+                      <div className="font-medium">{t.name}</div>
+                      <div className="text-xs text-muted-foreground">/{t.slug}</div>
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      <div>{t.contact_email ?? "—"}</div>
+                      <div className="text-xs">{t.contact_phone ?? ""}</div>
+                    </td>
+                    <td className="px-4 py-3 text-center"><span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5 text-muted-foreground" />{t._users}</span></td>
+                    <td className="px-4 py-3 text-center"><span className="inline-flex items-center gap-1"><GraduationCap className="h-3.5 w-3.5 text-muted-foreground" />{t._classes}</span></td>
+                    <td className="px-4 py-3">
+                      {t.is_active ? (
+                        <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Activo</span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">Inactivo</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          onClick={() => toggle.mutate({ id: t.id, is_active: !t.is_active })}
+                          title={t.is_active ? "Desactivar" : "Activar"}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border hover:bg-muted"
+                        >
+                          {t.is_active ? <PowerOff className="h-4 w-4 text-rose-600" /> : <Power className="h-4 w-4 text-emerald-600" />}
+                        </button>
+                        <button
+                          onClick={() => setEditing(t)}
+                          title="Editar"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border hover:bg-muted"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </main>
+
+      {creating && (
+        <TenantDialog
+          title="Nuevo inquilino"
+          initial={empty}
+          onClose={() => setCreating(false)}
+          onSubmit={(d) => create.mutate(d)}
+          busy={create.isPending}
+        />
+      )}
+      {editing && (
+        <TenantDialog
+          title={`Editar · ${editing.name}`}
+          initial={{
+            name: editing.name, slug: editing.slug,
+            tagline: editing.tagline ?? "", contact_email: editing.contact_email ?? "",
+            contact_phone: editing.contact_phone ?? "", address: editing.address ?? "",
+            primary_color: editing.primary_color ?? "#0F2A4A", accent_color: editing.accent_color ?? "#C9A66B",
+            logo_url: editing.logo_url ?? "", hero_image_url: editing.hero_image_url ?? "",
+          }}
+          slugLocked
+          onClose={() => setEditing(null)}
+          onSubmit={(d) => update.mutate({ id: editing.id, ...d })}
+          busy={update.isPending}
+        />
+      )}
+    </div>
+  );
+}
+
+function TenantDialog({ title, initial, onClose, onSubmit, busy, slugLocked }: {
+  title: string;
+  initial: typeof empty;
+  onClose: () => void;
+  onSubmit: (d: typeof empty) => void;
+  busy?: boolean;
+  slugLocked?: boolean;
+}) {
+  const [form, setForm] = useState(initial);
+  const set = (k: keyof typeof empty, v: string) => setForm((f) => ({ ...f, [k]: v }));
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-card shadow-xl">
+        <div className="flex items-center justify-between border-b border-border px-5 py-3">
+          <div className="font-display text-lg">{title}</div>
+          <button onClick={onClose} className="rounded-md p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
+        </div>
+        <form
+          className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2"
+          onSubmit={(e) => { e.preventDefault(); onSubmit(form); }}
+        >
+          <Field label="Nombre *">
+            <input required value={form.name} onChange={(e) => set("name", e.target.value)} className="input" />
+          </Field>
+          <Field label="Slug * (a-z, 0-9, -)">
+            <input required value={form.slug} disabled={slugLocked} onChange={(e) => set("slug", e.target.value.toLowerCase())} className="input disabled:bg-muted" />
+          </Field>
+          <Field label="Tagline" className="sm:col-span-2">
+            <input value={form.tagline} onChange={(e) => set("tagline", e.target.value)} className="input" />
+          </Field>
+          <Field label="Email de contacto">
+            <input type="email" value={form.contact_email} onChange={(e) => set("contact_email", e.target.value)} className="input" />
+          </Field>
+          <Field label="Teléfono">
+            <input value={form.contact_phone} onChange={(e) => set("contact_phone", e.target.value)} className="input" />
+          </Field>
+          <Field label="Dirección" className="sm:col-span-2">
+            <input value={form.address} onChange={(e) => set("address", e.target.value)} className="input" />
+          </Field>
+          <Field label="Color primario">
+            <div className="flex items-center gap-2">
+              <input type="color" value={form.primary_color} onChange={(e) => set("primary_color", e.target.value)} className="h-9 w-12 rounded border border-border" />
+              <input value={form.primary_color} onChange={(e) => set("primary_color", e.target.value)} className="input" />
+            </div>
+          </Field>
+          <Field label="Color de acento">
+            <div className="flex items-center gap-2">
+              <input type="color" value={form.accent_color} onChange={(e) => set("accent_color", e.target.value)} className="h-9 w-12 rounded border border-border" />
+              <input value={form.accent_color} onChange={(e) => set("accent_color", e.target.value)} className="input" />
+            </div>
+          </Field>
+          <Field label="URL del logo" className="sm:col-span-2">
+            <input value={form.logo_url} onChange={(e) => set("logo_url", e.target.value)} className="input" placeholder="https://..." />
+          </Field>
+          <Field label="URL imagen hero" className="sm:col-span-2">
+            <input value={form.hero_image_url} onChange={(e) => set("hero_image_url", e.target.value)} className="input" placeholder="https://..." />
+          </Field>
+
+          <div className="sm:col-span-2 mt-2 flex justify-end gap-2">
+            <button type="button" onClick={onClose} className="rounded-md border border-border px-3.5 py-2 text-sm hover:bg-muted">Cancelar</button>
+            <button type="submit" disabled={busy} className="rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
+              {busy ? "Guardando…" : "Guardar"}
+            </button>
+          </div>
+        </form>
+      </div>
+      <style>{`.input{width:100%;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:6px;padding:8px 10px;font-size:14px}`}</style>
+    </div>
+  );
+}
+
+function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <label className={`block ${className ?? ""}`}>
+      <div className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</div>
+      {children}
+    </label>
+  );
+}
