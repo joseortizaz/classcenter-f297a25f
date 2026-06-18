@@ -37,7 +37,7 @@ export function SiteHeader() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex">
+        <nav className="hidden items-center gap-4 md:flex">
           {nav.map((item) => (
             <Link
               key={item.to}
@@ -48,6 +48,7 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <TenantPreviewSelector />
           <Link
             to="/auth"
             className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
