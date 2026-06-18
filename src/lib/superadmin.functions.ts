@@ -83,3 +83,60 @@ export const setTenantActive = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+const ALLOWED_LOGO = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+const ALLOWED_HERO = ["image/png", "image/jpeg", "image/webp"];
+const MAX_LOGO = 1 * 1024 * 1024;       // 1 MB
+const MAX_HERO = 3 * 1024 * 1024;       // 3 MB
+const SIGNED_TTL = 60 * 60 * 24 * 365 * 10; // 10 years
+
+const uploadSchema = z.object({
+  tenant_id: z.string().uuid(),
+  kind: z.enum(["logo", "hero"]),
+  filename: z.string().trim().min(1).max(120),
+  content_type: z.string().trim().min(1).max(100),
+  data_base64: z.string().min(1), // raw base64 (no data: prefix)
+});
+
+export const uploadTenantAsset = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => uploadSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await requireSuperAdmin(context);
+
+    const allowed = data.kind === "logo" ? ALLOWED_LOGO : ALLOWED_HERO;
+    const max = data.kind === "logo" ? MAX_LOGO : MAX_HERO;
+    if (!allowed.includes(data.content_type)) {
+      throw new Error(`Formato no permitido. Usa: ${allowed.join(", ")}`);
+    }
+
+    const bytes = Buffer.from(data.data_base64, "base64");
+    if (bytes.length === 0) throw new Error("Archivo vacío");
+    if (bytes.length > max) {
+      throw new Error(`Archivo supera el máximo de ${Math.round(max / 1024 / 1024)} MB`);
+    }
+
+    const ext = (data.filename.match(/\.[a-zA-Z0-9]{2,5}$/)?.[0] ?? "").toLowerCase()
+      || (data.content_type === "image/svg+xml" ? ".svg"
+        : data.content_type === "image/png" ? ".png"
+        : data.content_type === "image/webp" ? ".webp" : ".jpg");
+    const path = `${data.tenant_id}/${data.kind}-${Date.now()}${ext}`;
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const up = await supabaseAdmin.storage.from("tenant-assets").upload(path, bytes, {
+      contentType: data.content_type, upsert: false,
+    });
+    if (up.error) throw new Error(up.error.message);
+
+    const signed = await supabaseAdmin.storage.from("tenant-assets").createSignedUrl(path, SIGNED_TTL);
+    if (signed.error || !signed.data?.signedUrl) throw new Error(signed.error?.message ?? "No se generó URL");
+
+    const column = data.kind === "logo" ? "logo_url" : "hero_image_url";
+    const { error: updErr } = await supabaseAdmin
+      .from("tenants")
+      .update({ [column]: signed.data.signedUrl })
+      .eq("id", data.tenant_id);
+    if (updErr) throw new Error(updErr.message);
+
+    return { ok: true, url: signed.data.signedUrl, path };
+  });
