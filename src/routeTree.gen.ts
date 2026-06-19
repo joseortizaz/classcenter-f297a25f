@@ -19,6 +19,7 @@ import { Route as InstitucionalRouteImport } from './routes/institucional'
 import { Route as EstudianteRouteImport } from './routes/estudiante'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as ConfianzaRouteImport } from './routes/confianza'
 import { Route as BienestarRouteImport } from './routes/bienestar'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdmisionesRouteImport } from './routes/admisiones'
@@ -81,6 +82,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const ContactoRoute = ContactoRouteImport.update({
   id: '/contacto',
   path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfianzaRoute = ConfianzaRouteImport.update({
+  id: '/confianza',
+  path: '/confianza',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BienestarRoute = BienestarRouteImport.update({
@@ -155,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
   '/bienestar': typeof BienestarRouteWithChildren
+  '/confianza': typeof ConfianzaRoute
   '/contacto': typeof ContactoRoute
   '/dashboard': typeof DashboardRoute
   '/estudiante': typeof EstudianteRouteWithChildren
@@ -180,6 +187,7 @@ export interface FileRoutesByTo {
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
   '/bienestar': typeof BienestarRouteWithChildren
+  '/confianza': typeof ConfianzaRoute
   '/contacto': typeof ContactoRoute
   '/dashboard': typeof DashboardRoute
   '/estudiante': typeof EstudianteRouteWithChildren
@@ -206,6 +214,7 @@ export interface FileRoutesById {
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
   '/bienestar': typeof BienestarRouteWithChildren
+  '/confianza': typeof ConfianzaRoute
   '/contacto': typeof ContactoRoute
   '/dashboard': typeof DashboardRoute
   '/estudiante': typeof EstudianteRouteWithChildren
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/admisiones'
     | '/auth'
     | '/bienestar'
+    | '/confianza'
     | '/contacto'
     | '/dashboard'
     | '/estudiante'
@@ -258,6 +268,7 @@ export interface FileRouteTypes {
     | '/admisiones'
     | '/auth'
     | '/bienestar'
+    | '/confianza'
     | '/contacto'
     | '/dashboard'
     | '/estudiante'
@@ -283,6 +294,7 @@ export interface FileRouteTypes {
     | '/admisiones'
     | '/auth'
     | '/bienestar'
+    | '/confianza'
     | '/contacto'
     | '/dashboard'
     | '/estudiante'
@@ -309,6 +321,7 @@ export interface RootRouteChildren {
   AdmisionesRoute: typeof AdmisionesRoute
   AuthRoute: typeof AuthRoute
   BienestarRoute: typeof BienestarRouteWithChildren
+  ConfianzaRoute: typeof ConfianzaRoute
   ContactoRoute: typeof ContactoRoute
   DashboardRoute: typeof DashboardRoute
   EstudianteRoute: typeof EstudianteRouteWithChildren
@@ -395,6 +408,13 @@ declare module '@tanstack/react-router' {
       path: '/contacto'
       fullPath: '/contacto'
       preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confianza': {
+      id: '/confianza'
+      path: '/confianza'
+      fullPath: '/confianza'
+      preLoaderRoute: typeof ConfianzaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bienestar': {
@@ -545,6 +565,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdmisionesRoute: AdmisionesRoute,
   AuthRoute: AuthRoute,
   BienestarRoute: BienestarRouteWithChildren,
+  ConfianzaRoute: ConfianzaRoute,
   ContactoRoute: ContactoRoute,
   DashboardRoute: DashboardRoute,
   EstudianteRoute: EstudianteRouteWithChildren,
@@ -563,13 +584,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useTenant } from "@/lib/tenant-context";
 import { Mail, Phone, MapPin } from "lucide-react";
 
