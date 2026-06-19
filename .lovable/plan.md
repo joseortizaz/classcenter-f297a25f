@@ -1,93 +1,74 @@
-# Núcleo Académico — Paneles por Rol
 
-Extiende Class Center con el módulo académico mínimo para los cuatro roles solicitados, reusando el multi-tenant + RLS ya implementados.
+# Personalización de Landing por Colegio
 
-## Alcance
+## Estado actual
 
-### 1. Modelo de datos (migración)
-Tablas nuevas con RLS por tenant y por rol:
+Cada tenant ya personaliza automáticamente: nombre, tagline, logo, hero, colores (primario/acento), avisos, noticias, misión, contacto. Layout fijo y secciones fijas.
 
-- `academic_periods` — año/cuatrimestre activo del colegio.
-- `subjects` — asignaturas (Matemática, Lengua, etc).
-- `classes` — sección concreta: subject + grade + section + período + profesor titular.
-- `enrollments` — vincula `student_id` (auth user con rol `student`) ↔ `class_id`.
-- `parent_links` — vincula `parent_id` ↔ `student_id` (un padre puede tener varios hijos).
-- `assignments` — tareas con fecha de entrega, puntaje máx y descripción.
-- `grades` — calificación por alumno: `assignment_id` o nota de período + puntaje + comentario.
-- `attendance` — registro diario por clase: `present | absent | late | excused`.
-- `messages` — hilo simple profesor↔padre/estudiante (no chat en tiempo real; bandeja).
+## Objetivo
 
-Helpers SQL: `is_teacher_of_class()`, `is_enrolled_in_class()`, `is_parent_of(student_id)` (SECURITY DEFINER) para policies sin recursión.
+- Mantener todo lo actual.
+- Añadir **3 nuevas secciones** por colegio: galería de fotos, calendario de eventos, testimonios.
+- Permitir **personalización de layout**: ordenar secciones, mostrar/ocultar, elegir variantes de fondo del hero.
+- **Doble nivel de edición**: super admin configura la base; el admin del colegio edita contenido y layout desde su panel.
 
-### 2. Rutas y navegación
-Switch en `/dashboard` que detecta los roles del usuario y muestra accesos:
+## Cambios de base de datos
 
-```text
-/admin                        (ya existe — extender con "Académico")
-/admin/academico              gestión de períodos, asignaturas, clases, matrícula
-/profesor                     bandeja de clases del profesor
-/profesor/clase/$classId      asistencia + tareas + calificaciones de esa clase
-/estudiante                   resumen del estudiante: clases, próximas tareas, notas
-/estudiante/clase/$classId    detalle de una clase (notas, asistencia, tareas)
-/padre                        selector de hijo + resumen
-/padre/hijo/$studentId        vista consolidada del hijo (mismas pestañas que /estudiante)
-/mensajes                     bandeja compartida (todos los roles)
-```
+Nuevas tablas (todas con `tenant_id`, RLS por tenant, `service_role` + `authenticated`):
 
-### 3. Server functions (`src/lib/academic.functions.ts`)
-Todas con `requireSupabaseAuth` y validación Zod. Las RLS hacen el filtrado real; las funciones aportan tipado y ergonomía:
+1. `tenant_gallery` — imágenes
+   - campos de dominio: `title`, `caption`, `image_url`, `sort_order`, `is_published`
+2. `tenant_events` — calendario
+   - campos: `title`, `description`, `starts_at`, `ends_at`, `location`, `category`, `is_published`
+3. `tenant_testimonials` — testimonios
+   - campos: `author_name`, `author_role` (padre/estudiante/egresado), `quote`, `avatar_url`, `is_published`, `sort_order`
+4. `tenant_landing_layout` — config visual (1 fila por tenant)
+   - campos: `sections_order` (jsonb array: `["hero","propuesta","avisos","galeria","eventos","noticias","testimonios","cta"]`), `sections_visible` (jsonb), `hero_variant` (`gradient` | `image` | `solid`), `cta_title`, `cta_body`, `cta_button_label`, `cta_button_url`
 
-- **Admin**: CRUD de períodos, asignaturas, clases; asignar profesor; matricular estudiantes; vincular padres a hijos.
-- **Profesor**: listar mis clases; listar estudiantes de una clase; crear tarea; registrar calificación; marcar asistencia del día.
-- **Estudiante / Padre**: listar clases, tareas próximas, mis notas, mi asistencia.
-- **Mensajes**: enviar/recibir; lista por hilo.
+Reglas de acceso:
+- Lectura pública (anon + authenticated) de las 4 tablas, filtrada a `is_published = true` donde aplique.
+- Escritura: solo `admin` o `super_admin` del tenant (vía `has_role`).
 
-### 4. UI por rol
+Bucket de storage `tenant-landing` (público) para galería, testimonios y hero personalizado.
 
-**Profesor** (`/profesor`):
-- Tarjetas de clases (asignatura · grado · cantidad de alumnos).
-- En `/profesor/clase/$id`: 3 pestañas — *Asistencia* (lista del día con toggles), *Tareas* (crear + listar + calificar), *Calificaciones* (matriz alumno×tarea con promedio).
+## Cambios backend (server functions)
 
-**Estudiante** (`/estudiante`):
-- Próximas entregas (7 días), promedio por asignatura, % de asistencia.
-- Detalle por clase con notas y tareas.
+En `src/lib/tenant.functions.ts`:
+- Extender `getTenantBundle` para incluir `gallery`, `events` (próximos), `testimonials`, `layout`.
+- Nuevas funciones autenticadas para admin del colegio:
+  - `upsertLandingLayout`, `listGallery`/`createGalleryItem`/`updateGalleryItem`/`deleteGalleryItem`, mismas CRUD para `events` y `testimonials`.
+  - Todas validan `has_role(authenticated, tenantId, 'admin')`.
 
-**Padre** (`/padre`):
-- Si tiene varios hijos: selector; si tiene uno, redirección directa.
-- Mismo detalle pero en modo lectura, más botón "Contactar profesor" → `/mensajes`.
+## Cambios frontend
 
-**Admin académico** (nueva pestaña en `/admin`):
-- Gestor de período activo, alta de asignaturas, creación de clases con select de profesor y estudiantes a matricular, vincular padre↔hijo.
+### Landing pública (`src/routes/index.tsx`)
+Refactor a **renderizador de secciones** que lee `layout.sections_order` + `sections_visible` y monta cada bloque en orden. Nuevos componentes:
+- `src/components/landing/section-gallery.tsx` — grid masonry con lightbox.
+- `src/components/landing/section-events.tsx` — lista de próximos eventos con fecha destacada.
+- `src/components/landing/section-testimonials.tsx` — carrusel/quotes.
+- `src/components/landing/section-cta.tsx` — banner final configurable.
+- Hero con variantes (`gradient` actual, `image` con `hero_image_url`, `solid` con color primario).
 
-**Mensajes** (`/mensajes`):
-- Lista de hilos a la izquierda, conversación a la derecha. Crear hilo nuevo desde la vista de padre/profesor.
+### Panel del colegio (`/admin/landing`, dentro de `_authenticated`)
+- Pestañas: **Identidad** (nombre, logo, colores, hero) · **Layout** (drag-and-drop de orden + switches de visibilidad + variante de hero + CTA) · **Galería** · **Eventos** · **Testimonios** · **Institucional** (existente).
+- Drag-and-drop con `@dnd-kit/core` (ya común en shadcn).
+- Subida de imágenes al bucket `tenant-landing` con preview.
 
-### 5. Seed de demo
-Migración añade datos al tenant `demo`: 1 período activo (2025-2026), 3 asignaturas, 2 clases de 6° Primaria, y placeholder de cómo asignar profesores/estudiantes una vez creados desde el panel admin.
+### Super admin
+- Añadir en `/admin/inquilinos` un botón "Editar landing" que abre el mismo panel del colegio en su contexto (impersonar tenant para edición).
 
 ## Detalles técnicos
 
-- Reutiliza el patrón de `wellbeing.functions.ts` (server fn + Zod + RLS).
-- Sigue el shape canónico TanStack Query: `ensureQueryData` en loaders cuando aplique; en estos paneles client-side basta con `useQuery` + `useServerFn` (mismo patrón ya usado).
-- Cada nueva tabla cumple la regla obligatoria: `CREATE TABLE` + `GRANT` a `authenticated`/`service_role` + `ENABLE RLS` + `CREATE POLICY` en la misma migración.
-- Policies clave:
-  - `grades` SELECT: profesor de la clase OR alumno propietario OR padre vinculado.
-  - `attendance` mismo patrón.
-  - `assignments` SELECT: profesor de la clase OR alumno matriculado OR padre vinculado; INSERT/UPDATE solo profesor.
-  - `messages` SELECT/INSERT solo a participantes del hilo.
+- Layout default: si no hay fila en `tenant_landing_layout`, usar orden y visibilidad por defecto.
+- `getTenantBundle` queda público (anon) — sigue siendo SSR-safe para la landing.
+- Los CRUDs van por `createServerFn` con `requireSupabaseAuth` + chequeo de rol en `has_role`.
+- Tipos generados de Supabase se regeneran tras la migración; el frontend usa esos tipos.
 
-## Fuera de alcance (siguiente iteración)
-- Aula virtual con materiales/archivos subidos.
-- Notificaciones push / email automáticos.
-- Boletín PDF firmado (apoyará luego en el módulo de firma digital ya creado).
-- Calendario académico unificado.
-- Pagos / estado de cuenta (ya descartado para MVP).
+## Entregable por fases (sugerido)
 
-## Orden de implementación
-1. Migración (tablas + policies + helpers + seed).
-2. `academic.functions.ts` con todas las server fns.
-3. Rutas profesor (mayor densidad de UI).
-4. Rutas estudiante y padre.
-5. Pestaña "Académico" en `/admin`.
-6. Rutas de mensajes.
-7. Wiring de navegación en `/dashboard` según roles.
+1. Migración + bucket + extender `getTenantBundle`.
+2. Refactor de landing a secciones + render condicional + 3 secciones nuevas (leyendo datos).
+3. Panel `/admin/landing` con todas las pestañas y CRUDs.
+4. Acceso desde super admin a "Editar landing" de cualquier colegio.
+
+¿Avanzo con las 4 fases en este orden, o prefieres empezar solo por la fase 1+2 (mostrar secciones nuevas en la landing) y dejar el CMS para un siguiente paso?
