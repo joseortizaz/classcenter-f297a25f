@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useTenant } from "@/lib/tenant-context";
 import { Mail, Phone, MapPin } from "lucide-react";
 
@@ -42,7 +43,10 @@ export function SiteFooter() {
       <div className="border-t border-primary-foreground/10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-primary-foreground/60 sm:flex-row sm:px-6">
           <span>© {new Date().getFullYear()} {tenant?.name ?? "Class Center"}. Todos los derechos reservados.</span>
-          <span>Hecho con Class Center</span>
+          <div className="flex items-center gap-4">
+            <Link to="/confianza" className="hover:text-primary-foreground">Confianza y privacidad</Link>
+            <span>Hecho con Class Center</span>
+          </div>
         </div>
       </div>
     </footer>
