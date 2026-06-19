@@ -202,6 +202,14 @@ function TenantsPanel() {
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
+                        <Link
+                          to="/admin/landing"
+                          search={{ tenantId: t.id }}
+                          title="Personalizar landing"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border hover:bg-muted"
+                        >
+                          <ImageIcon className="h-4 w-4" />
+                        </Link>
                       </div>
                     </td>
                   </tr>
