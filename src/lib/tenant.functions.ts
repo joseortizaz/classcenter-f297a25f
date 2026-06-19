@@ -25,7 +25,8 @@ export const getTenantBundle = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     if (!tenant) return { tenant: null };
 
-    const [news, announcements, offerings, admissions, institutional] = await Promise.all([
+    const nowIso = new Date().toISOString();
+    const [news, announcements, offerings, admissions, institutional, gallery, events, testimonials, layout] = await Promise.all([
       supabase
         .from("news")
         .select("id,title,excerpt,body,image_url,published_at")
@@ -37,7 +38,7 @@ export const getTenantBundle = createServerFn({ method: "GET" })
         .from("announcements")
         .select("id,title,body,urgency,expires_at,created_at")
         .eq("tenant_id", tenant.id)
-        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+        .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
         .order("created_at", { ascending: false })
         .limit(5),
       supabase
@@ -55,6 +56,33 @@ export const getTenantBundle = createServerFn({ method: "GET" })
         .select("*")
         .eq("tenant_id", tenant.id)
         .maybeSingle(),
+      supabase
+        .from("tenant_gallery")
+        .select("id,title,caption,image_url,sort_order")
+        .eq("tenant_id", tenant.id)
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true })
+        .limit(24),
+      supabase
+        .from("tenant_events")
+        .select("id,title,description,starts_at,ends_at,location,category")
+        .eq("tenant_id", tenant.id)
+        .eq("is_published", true)
+        .gte("starts_at", nowIso)
+        .order("starts_at", { ascending: true })
+        .limit(8),
+      supabase
+        .from("tenant_testimonials")
+        .select("id,author_name,author_role,quote,avatar_url,sort_order")
+        .eq("tenant_id", tenant.id)
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true })
+        .limit(12),
+      supabase
+        .from("tenant_landing_layout")
+        .select("*")
+        .eq("tenant_id", tenant.id)
+        .maybeSingle(),
     ]);
 
     return {
@@ -64,6 +92,10 @@ export const getTenantBundle = createServerFn({ method: "GET" })
       offerings: offerings.data ?? [],
       admissions: admissions.data ?? null,
       institutional: institutional.data ?? null,
+      gallery: gallery.data ?? [],
+      events: events.data ?? [],
+      testimonials: testimonials.data ?? [],
+      layout: layout.data ?? null,
     };
   });
 
