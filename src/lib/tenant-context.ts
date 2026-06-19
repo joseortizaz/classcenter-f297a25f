@@ -1,5 +1,37 @@
 import { createContext, useContext } from "react";
 
+export type LayoutSectionKey =
+  | "hero"
+  | "propuesta"
+  | "avisos"
+  | "galeria"
+  | "eventos"
+  | "noticias"
+  | "testimonios"
+  | "cta";
+
+export const DEFAULT_SECTIONS_ORDER: LayoutSectionKey[] = [
+  "hero",
+  "propuesta",
+  "avisos",
+  "galeria",
+  "eventos",
+  "noticias",
+  "testimonios",
+  "cta",
+];
+
+export const DEFAULT_SECTIONS_VISIBLE: Record<LayoutSectionKey, boolean> = {
+  hero: true,
+  propuesta: true,
+  avisos: true,
+  galeria: true,
+  eventos: true,
+  noticias: true,
+  testimonios: true,
+  cta: true,
+};
+
 export type TenantBundle = {
   tenant: {
     id: string;
@@ -52,6 +84,39 @@ export type TenantBundle = {
     values_text: string | null;
     founded_year: number | null;
   } | null;
+  gallery?: Array<{
+    id: string;
+    title: string | null;
+    caption: string | null;
+    image_url: string;
+    sort_order: number;
+  }>;
+  events?: Array<{
+    id: string;
+    title: string;
+    description: string | null;
+    starts_at: string;
+    ends_at: string | null;
+    location: string | null;
+    category: string | null;
+  }>;
+  testimonials?: Array<{
+    id: string;
+    author_name: string;
+    author_role: string | null;
+    quote: string;
+    avatar_url: string | null;
+    sort_order: number;
+  }>;
+  layout?: {
+    sections_order: LayoutSectionKey[];
+    sections_visible: Record<LayoutSectionKey, boolean>;
+    hero_variant: "gradient" | "image" | "solid";
+    cta_title: string | null;
+    cta_body: string | null;
+    cta_button_label: string | null;
+    cta_button_url: string | null;
+  };
 };
 
 export const TenantContext = createContext<TenantBundle | null>(null);
