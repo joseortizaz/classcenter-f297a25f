@@ -12,10 +12,12 @@ export const Route = createFileRoute("/contacto")({
   head: () => ({
     meta: [
       { title: "Contacto — Class Center" },
-      { name: "description", content: "Escríbenos para obtener más información sobre el colegio." },
-      { property: "og:title", content: "Contacto" },
-      { property: "og:description", content: "Estamos para acompañarte." },
+      { name: "description", content: "Escríbenos para conocer el colegio, agendar una visita o resolver dudas sobre admisiones, niveles educativos y servicios." },
+      { property: "og:title", content: "Contacto — Class Center" },
+      { property: "og:description", content: "Datos de contacto y formulario para escribirnos." },
+      { property: "og:url", content: "https://classcenterdr.com/contacto" },
     ],
+    links: [{ rel: "canonical", href: "https://classcenterdr.com/contacto" }],
   }),
   component: Page,
 });

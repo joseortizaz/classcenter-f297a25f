@@ -16,11 +16,13 @@ import { ArrowRight, Sparkles, BookOpen, Users, AlertCircle, Megaphone, Info } f
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Inicio — Class Center" },
-      { name: "description", content: "Propuesta educativa, noticias y avisos del colegio." },
-      { property: "og:title", content: "Inicio" },
-      { property: "og:description", content: "Conoce nuestra propuesta educativa y novedades." },
+      { title: "Class Center — Inicio del colegio" },
+      { name: "description", content: "Propuesta educativa, noticias y avisos del colegio. Conoce nuestra comunidad, niveles y vida institucional." },
+      { property: "og:title", content: "Class Center — Inicio del colegio" },
+      { property: "og:description", content: "Conoce la propuesta educativa, novedades y avisos del colegio." },
+      { property: "og:url", content: "https://classcenterdr.com/" },
     ],
+    links: [{ rel: "canonical", href: "https://classcenterdr.com/" }],
   }),
   component: Home,
 });
@@ -82,6 +84,7 @@ function Home() {
                 </div>
                 <h1 className="mt-5 font-display text-5xl font-semibold leading-[1.05] text-foreground sm:text-6xl lg:text-7xl">
                   {tenant.name}
+                  {tenant.tagline ? <span className="block mt-2 text-2xl font-normal text-muted-foreground sm:text-3xl">{tenant.tagline}</span> : null}
                 </h1>
                 {tenant.tagline && (
                   <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">

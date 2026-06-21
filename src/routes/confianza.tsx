@@ -9,9 +9,11 @@ export const Route = createFileRoute("/confianza")({
     meta: [
       { title: "Confianza y privacidad — Class Center" },
       { name: "description", content: "Cómo Class Center protege los datos de la comunidad educativa: controles de acceso, cifrado, hospedaje, retención y contacto de seguridad." },
-      { property: "og:title", content: "Confianza y privacidad" },
+      { property: "og:title", content: "Confianza y privacidad — Class Center" },
       { property: "og:description", content: "Controles de seguridad, privacidad y manejo de datos en Class Center." },
+      { property: "og:url", content: "https://classcenterdr.com/confianza" },
     ],
+    links: [{ rel: "canonical", href: "https://classcenterdr.com/confianza" }],
   }),
   component: Page,
 });
