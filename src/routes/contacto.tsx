@@ -57,6 +57,21 @@ function Page() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
+  const businessLd = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: tenant.name,
+    ...(tenant.contact_email ? { email: tenant.contact_email } : {}),
+    ...(tenant.contact_phone ? { telephone: tenant.contact_phone } : {}),
+    ...(tenant.address ? { address: { "@type": "PostalAddress", streetAddress: tenant.address } } : {}),
+    url: "https://classcenterdr.com/contacto",
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessLd) }} />
+
       <section className="border-b border-border/60 bg-secondary/40">
         <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
           <div className="text-xs uppercase tracking-[0.18em] text-accent-foreground">Contacto</div>
@@ -68,6 +83,7 @@ function Page() {
           </p>
         </div>
       </section>
+
 
       <section className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.3fr]">
         <div className="space-y-6">
