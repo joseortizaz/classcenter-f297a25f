@@ -53,9 +53,6 @@ function Page() {
     }
   }
 
-  return (
-    <div className="min-h-screen bg-background">
-      <SiteHeader />
 
   const businessLd = {
     "@context": "https://schema.org",
