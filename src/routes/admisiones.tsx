@@ -8,10 +8,12 @@ export const Route = createFileRoute("/admisiones")({
   head: () => ({
     meta: [
       { title: "Admisiones — Class Center" },
-      { name: "description", content: "Proceso de inscripción, costos y requisitos." },
-      { property: "og:title", content: "Admisiones" },
-      { property: "og:description", content: "Cómo inscribir a tu hijo o hija." },
+      { name: "description", content: "Conoce el proceso de inscripción, los requisitos, costos y fechas clave para unirte a nuestra comunidad educativa." },
+      { property: "og:title", content: "Admisiones — Class Center" },
+      { property: "og:description", content: "Proceso de inscripción, requisitos y costos para unirte a nuestra comunidad educativa." },
+      { property: "og:url", content: "https://classcenterdr.com/admisiones" },
     ],
+    links: [{ rel: "canonical", href: "https://classcenterdr.com/admisiones" }],
   }),
   component: Page,
 });

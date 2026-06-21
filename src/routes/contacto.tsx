@@ -12,10 +12,12 @@ export const Route = createFileRoute("/contacto")({
   head: () => ({
     meta: [
       { title: "Contacto — Class Center" },
-      { name: "description", content: "Escríbenos para obtener más información sobre el colegio." },
-      { property: "og:title", content: "Contacto" },
-      { property: "og:description", content: "Estamos para acompañarte." },
+      { name: "description", content: "Escríbenos para conocer el colegio, agendar una visita o resolver dudas sobre admisiones, niveles educativos y servicios." },
+      { property: "og:title", content: "Contacto — Class Center" },
+      { property: "og:description", content: "Datos de contacto y formulario para escribirnos." },
+      { property: "og:url", content: "https://classcenterdr.com/contacto" },
     ],
+    links: [{ rel: "canonical", href: "https://classcenterdr.com/contacto" }],
   }),
   component: Page,
 });
@@ -51,9 +53,21 @@ function Page() {
     }
   }
 
+
+  const businessLd = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: tenant.name,
+    ...(tenant.contact_email ? { email: tenant.contact_email } : {}),
+    ...(tenant.contact_phone ? { telephone: tenant.contact_phone } : {}),
+    ...(tenant.address ? { address: { "@type": "PostalAddress", streetAddress: tenant.address } } : {}),
+    url: "https://classcenterdr.com/contacto",
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessLd) }} />
 
       <section className="border-b border-border/60 bg-secondary/40">
         <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
@@ -66,6 +80,7 @@ function Page() {
           </p>
         </div>
       </section>
+
 
       <section className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.3fr]">
         <div className="space-y-6">

@@ -8,10 +8,12 @@ export const Route = createFileRoute("/institucional")({
   head: () => ({
     meta: [
       { title: "Institucional — Class Center" },
-      { name: "description", content: "Historia, misión, visión y valores de nuestro centro educativo." },
-      { property: "og:title", content: "Institucional" },
-      { property: "og:description", content: "Conoce nuestra historia, misión y visión." },
+      { name: "description", content: "Historia, misión, visión y valores que guían nuestro proyecto educativo y la formación integral de cada estudiante." },
+      { property: "og:title", content: "Institucional — Class Center" },
+      { property: "og:description", content: "Historia, misión, visión y valores de nuestro centro educativo." },
+      { property: "og:url", content: "https://classcenterdr.com/institucional" },
     ],
+    links: [{ rel: "canonical", href: "https://classcenterdr.com/institucional" }],
   }),
   component: Page,
 });

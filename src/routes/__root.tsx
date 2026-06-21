@@ -114,6 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Class Center — Gestión de centros educativos" },
       { name: "description", content: "Plataforma integral de gestión escolar para centros educativos en la República Dominicana." },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Class Center" },
       { property: "og:title", content: "Class Center — Gestión de centros educativos" },
       { property: "og:description", content: "Plataforma integral de gestión escolar para centros educativos en la República Dominicana." },
       { name: "twitter:card", content: "summary" },
@@ -123,6 +124,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/fc7b84c3-d867-4996-8314-4058eae3f97b" },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Class Center",
+          url: "https://classcenterdr.com",
+          description: "Plataforma integral de gestión escolar para centros educativos en la República Dominicana.",
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Class Center",
+          url: "https://classcenterdr.com",
+        }),
+      },
+    ],
   }),
   validateSearch: (search: Record<string, unknown>) => ({
     tenant: typeof search.tenant === "string" ? (search.tenant as string) : undefined,

@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /dashboard
+Disallow: /mensajes
+Disallow: /mis-finanzas
+Disallow: /padre
+Disallow: /profesor
+Disallow: /estudiante
+Disallow: /bienestar
+Disallow: /reset-password
+
+Sitemap: https://classcenterdr.com/sitemap.xml

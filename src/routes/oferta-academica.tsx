@@ -7,10 +7,12 @@ export const Route = createFileRoute("/oferta-academica")({
   head: () => ({
     meta: [
       { title: "Oferta Académica — Class Center" },
-      { name: "description", content: "Preescolar, Primaria, Secundaria y actividades extracurriculares." },
-      { property: "og:title", content: "Oferta Académica" },
-      { property: "og:description", content: "Niveles educativos y extracurriculares." },
+      { name: "description", content: "Niveles de Preescolar, Primaria y Secundaria con currículo oficial enriquecido y actividades extracurriculares para todas las edades." },
+      { property: "og:title", content: "Oferta Académica — Class Center" },
+      { property: "og:description", content: "Niveles educativos y actividades extracurriculares del colegio." },
+      { property: "og:url", content: "https://classcenterdr.com/oferta-academica" },
     ],
+    links: [{ rel: "canonical", href: "https://classcenterdr.com/oferta-academica" }],
   }),
   component: Page,
 });

@@ -1,0 +1,14 @@
+# Class Center
+
+> Plataforma integral de gestión escolar para centros educativos en la República Dominicana, con sitios públicos personalizables por colegio.
+
+Class Center es un SaaS multi-tenant que ofrece a cada colegio una landing pública con su propia identidad, además de módulos internos de administración académica, finanzas, comunicación y bienestar.
+
+## Pages
+
+- [Inicio](/): Propuesta educativa, noticias y avisos del colegio.
+- [Institucional](/institucional): Historia, misión, visión y valores.
+- [Oferta Académica](/oferta-academica): Niveles educativos y actividades extracurriculares.
+- [Admisiones](/admisiones): Proceso de inscripción, requisitos y costos.
+- [Contacto](/contacto): Formulario y datos de contacto del colegio.
+- [Confianza y privacidad](/confianza): Controles de seguridad, manejo de datos y privacidad.
