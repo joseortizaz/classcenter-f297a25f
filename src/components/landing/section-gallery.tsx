@@ -19,6 +19,7 @@ export function SectionGallery() {
             <button
               key={g.id}
               onClick={() => setOpen(i)}
+              aria-label={g.title ? `Ver imagen: ${g.title}` : `Ver imagen ${i + 1} de la galería`}
               className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-muted"
             >
               <img
