@@ -211,7 +211,7 @@ function Block({ title, children }: any) {
     </div>
   );
 }
-function Input({ label, value, onChange, type = "text", placeholder }: any) {
+function Input({ label, value, onChange, type = "text", placeholder }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string }) {
   return (
     <div>
       <label className="block text-xs font-medium text-muted-foreground mb-1">{label}</label>
@@ -220,7 +220,7 @@ function Input({ label, value, onChange, type = "text", placeholder }: any) {
     </div>
   );
 }
-function Toggle({ label, checked, onChange }: any) {
+function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex items-center justify-between text-sm">
       <span>{label}</span>
