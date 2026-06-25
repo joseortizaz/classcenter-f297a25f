@@ -8,8 +8,16 @@ import {
   listMyNotifications,
   markNotificationRead,
   markAllNotificationsRead,
+  getMyNotificationPreferences,
 } from "@/lib/notifications.functions";
 import { useAuth } from "@/hooks/use-auth";
+
+function inQuietHours(start: number | null | undefined, end: number | null | undefined) {
+  if (start == null || end == null) return false;
+  const h = new Date().getHours();
+  if (start === end) return false;
+  return start < end ? h >= start && h < end : h >= start || h < end;
+}
 
 export function NotificationBell() {
   const { user } = useAuth();
