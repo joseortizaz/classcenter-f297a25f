@@ -134,9 +134,15 @@ function TenantsPanel() {
             <h1 className="font-display text-2xl">Gestión de inquilinos</h1>
             <p className="text-sm text-muted-foreground">Crea, edita, activa o desactiva colegios del sistema.</p>
           </div>
-          <button onClick={() => setCreating(true)} className="inline-flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-            <Plus className="h-4 w-4" /> Nuevo inquilino
-          </button>
+          <div className="flex gap-2">
+            <Link to="/admin/superadmin" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3.5 py-2 text-sm font-medium hover:bg-muted">
+              Vista global
+            </Link>
+            <button onClick={() => setCreating(true)} className="inline-flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+              <Plus className="h-4 w-4" /> Nuevo inquilino
+            </button>
+          </div>
+
         </div>
 
         <div className="mb-4 relative max-w-sm">
