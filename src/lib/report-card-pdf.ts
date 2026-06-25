@@ -101,17 +101,39 @@ export function downloadReportCardPdf(d: ReportCardData) {
   doc.setFontSize(16);
   doc.text(a.percentage !== null ? `${a.percentage}%` : "Sin registros", 40 + boxW + 28, afterTableY + 60);
 
-  // Observations + signature
-  const obsY = afterTableY + 100;
+  // Observations / qualitative comments
+  const comments = (d.comments ?? []).filter((c) => c.comment || c.strengths || c.areas_to_improve || c.conduct_rating);
+  let obsY = afterTableY + 100;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
-  doc.text("Observaciones", 40, obsY);
+  doc.text("Observaciones del docente", 40, obsY);
+  obsY += 8;
   doc.setDrawColor(220);
-  doc.line(40, obsY + 8, W - 40, obsY + 8);
-  doc.line(40, obsY + 30, W - 40, obsY + 30);
-  doc.line(40, obsY + 52, W - 40, obsY + 52);
+  doc.line(40, obsY, W - 40, obsY);
+  obsY += 10;
 
-  const sigY = obsY + 100;
+  if (comments.length === 0) {
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(9);
+    doc.setTextColor(120);
+    doc.text("Sin observaciones registradas para este período.", 40, obsY + 8);
+    doc.setTextColor(15, 23, 42);
+    obsY += 40;
+  } else {
+    autoTable(doc, {
+      startY: obsY,
+      head: [["Asignatura", "Comentario", "Fortalezas", "Por mejorar", "Conducta"]],
+      body: comments.map((c) => [c.subject, c.comment || "—", c.strengths || "—", c.areas_to_improve || "—", c.conduct_rating || "—"]),
+      styles: { fontSize: 8, cellPadding: 4, valign: "top" },
+      headStyles: { fillColor: [15, 23, 42], textColor: 255 },
+      alternateRowStyles: { fillColor: [245, 247, 250] },
+      columnStyles: { 0: { cellWidth: 90 }, 4: { cellWidth: 60 } },
+      margin: { left: 40, right: 40 },
+    });
+    obsY = (doc as any).lastAutoTable.finalY + 10;
+  }
+
+  const sigY = obsY + 60;
   doc.line(60, sigY, 250, sigY);
   doc.line(W - 250, sigY, W - 60, sigY);
   doc.setFont("helvetica", "normal");
