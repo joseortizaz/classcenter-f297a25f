@@ -13,10 +13,12 @@ import {
   listSchedule, upsertSchedule, deleteSchedule,
   listRubrics, upsertRubric, deleteRubric,
   attendanceRangeReport, listSubmissions, getSubmissionSignedUrl,
+  listQualitativeComments, upsertQualitativeComment,
 } from "@/lib/teacher-extras.functions";
+import { listPeriods } from "@/lib/academic.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ClipboardList, CheckCircle2, GraduationCap, Plus, BookOpen, Paperclip, Link2, Trash2, Download, CalendarDays, ListChecks, FileBarChart, Inbox } from "lucide-react";
+import { ClipboardList, CheckCircle2, GraduationCap, Plus, BookOpen, Paperclip, Link2, Trash2, Download, CalendarDays, ListChecks, FileBarChart, Inbox, MessageSquareQuote } from "lucide-react";
 import { ReportCardButton } from "@/components/report-card-button";
 
 export const Route = createFileRoute("/profesor/clase/$classId")({
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/profesor/clase/$classId")({
   component: ClassDetail,
 });
 
-type Tab = "aula" | "cronograma" | "asistencia" | "reporte" | "tareas" | "rubricas" | "calificaciones";
+type Tab = "aula" | "cronograma" | "asistencia" | "reporte" | "tareas" | "rubricas" | "calificaciones" | "comentarios";
 
 function ClassDetail() {
   const { classId } = Route.useParams();
@@ -55,6 +57,7 @@ function ClassDetail() {
           { id: "tareas" as const, label: "Tareas", icon: ClipboardList },
           { id: "rubricas" as const, label: "Rúbricas", icon: ListChecks },
           { id: "calificaciones" as const, label: "Calificaciones", icon: GraduationCap },
+          { id: "comentarios" as const, label: "Comentarios (boletín)", icon: MessageSquareQuote },
         ].map((t) => (
           <button
             key={t.id}
@@ -79,6 +82,7 @@ function ClassDetail() {
           {tab === "tareas" && <AssignmentsTab classId={classId} />}
           {tab === "rubricas" && <RubricsTab classId={classId} />}
           {tab === "calificaciones" && <GradesTab classId={classId} students={data.students} />}
+          {tab === "comentarios" && <QualitativeCommentsTab classId={classId} />}
         </>
       )}
     </AppShell>
@@ -827,3 +831,143 @@ function RubricsTab({ classId }: { classId: string }) {
   );
 }
 
+
+// ===== Qualitative comments (boletín) =====
+function QualitativeCommentsTab({ classId }: { classId: string }) {
+  const fnPeriods = useServerFn(listPeriods);
+  const fnList = useServerFn(listQualitativeComments);
+  const fnSave = useServerFn(upsertQualitativeComment);
+  const qc = useQueryClient();
+  const { data: periods = [] } = useQuery({ queryKey: ["periods"], queryFn: () => fnPeriods() });
+  const active = (periods as any[]).find((p: any) => p.is_active) ?? (periods as any[])[0];
+  const [periodId, setPeriodId] = useState<string>("");
+  const selected = periodId || active?.id;
+
+  const { data: rows = [] } = useQuery({
+    queryKey: ["qc", classId, selected],
+    queryFn: () => fnList({ data: { class_id: classId, period_id: selected! } }),
+    enabled: !!selected,
+  });
+
+  const [drafts, setDrafts] = useState<Record<string, { comment: string; strengths: string; areas_to_improve: string; conduct_rating: string }>>({});
+
+  useEffect(() => {
+    const next: Record<string, { comment: string; strengths: string; areas_to_improve: string; conduct_rating: string }> = {};
+    (rows as any[]).forEach((r: any) => {
+      next[r.student_id] = {
+        comment: r.comment?.comment ?? "",
+        strengths: r.comment?.strengths ?? "",
+        areas_to_improve: r.comment?.areas_to_improve ?? "",
+        conduct_rating: r.comment?.conduct_rating ?? "",
+      };
+    });
+    setDrafts(next);
+  }, [rows]);
+
+  const save = useMutation({
+    mutationFn: (v: { student_id: string }) => fnSave({ data: {
+      class_id: classId, period_id: selected!, student_id: v.student_id,
+      ...drafts[v.student_id],
+    } }),
+    onSuccess: () => { toast.success("Comentario guardado"); qc.invalidateQueries({ queryKey: ["qc", classId, selected] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="text-sm text-muted-foreground">Período</label>
+        <select
+          value={selected ?? ""}
+          onChange={(e) => setPeriodId(e.target.value)}
+          className="h-9 rounded-md border border-border bg-card px-2 text-sm"
+        >
+          {(periods as any[]).map((p: any) => (
+            <option key={p.id} value={p.id}>{p.name}{p.is_active ? " (activo)" : ""}</option>
+          ))}
+        </select>
+        <p className="text-xs text-muted-foreground">
+          Estos comentarios se incluirán en el boletín del estudiante para el período seleccionado.
+        </p>
+      </div>
+
+      {!selected ? (
+        <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
+          Configura un período académico para registrar comentarios cualitativos.
+        </div>
+      ) : (rows as any[]).length === 0 ? (
+        <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
+          No hay estudiantes matriculados en esta clase.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {(rows as any[]).map((r: any) => {
+            const d = drafts[r.student_id] ?? { comment: "", strengths: "", areas_to_improve: "", conduct_rating: "" };
+            const update = (k: "comment" | "strengths" | "areas_to_improve" | "conduct_rating", v: string) =>
+              setDrafts((prev) => ({ ...prev, [r.student_id]: { ...(prev[r.student_id] ?? d), [k]: v } }));
+            return (
+              <div key={r.student_id} className="rounded-lg border border-border bg-card p-4">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="font-medium">{r.student_name ?? "Estudiante"}</div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={d.conduct_rating}
+                      onChange={(e) => update("conduct_rating", e.target.value)}
+                      className="h-8 rounded-md border border-border bg-background px-2 text-xs"
+                    >
+                      <option value="">Conducta…</option>
+                      <option value="Excelente">Excelente</option>
+                      <option value="Muy buena">Muy buena</option>
+                      <option value="Buena">Buena</option>
+                      <option value="Regular">Regular</option>
+                      <option value="Debe mejorar">Debe mejorar</option>
+                    </select>
+                    <button
+                      onClick={() => save.mutate({ student_id: r.student_id })}
+                      disabled={save.isPending}
+                      className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60"
+                    >
+                      Guardar
+                    </button>
+                  </div>
+                </div>
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs text-muted-foreground">Fortalezas</label>
+                    <textarea
+                      value={d.strengths}
+                      onChange={(e) => update("strengths", e.target.value)}
+                      rows={3}
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                      placeholder="Aspectos destacados del estudiante"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs text-muted-foreground">Áreas por mejorar</label>
+                    <textarea
+                      value={d.areas_to_improve}
+                      onChange={(e) => update("areas_to_improve", e.target.value)}
+                      rows={3}
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                      placeholder="Recomendaciones de mejora"
+                    />
+                  </div>
+                </div>
+                <div className="mt-3">
+                  <label className="mb-1 block text-xs text-muted-foreground">Comentario general (boletín)</label>
+                  <textarea
+                    value={d.comment}
+                    onChange={(e) => update("comment", e.target.value)}
+                    rows={3}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                    placeholder="Comentario que aparecerá en el boletín del período"
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

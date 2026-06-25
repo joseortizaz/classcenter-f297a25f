@@ -254,3 +254,63 @@ export const getSubmissionSignedUrl = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { url: signed!.signedUrl };
   });
+
+// ============ QUALITATIVE COMMENTS (BOLETÍN) ============
+export const listQualitativeComments = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    class_id: z.string().uuid(),
+    period_id: z.string().uuid(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: roster } = await context.supabase
+      .from("enrollments").select("student_id").eq("class_id", data.class_id);
+    const ids = (roster ?? []).map((r: any) => r.student_id);
+    let students: { id: string; full_name: string | null }[] = [];
+    if (ids.length) {
+      const { data: profs } = await context.supabase
+        .from("profiles").select("id, full_name").in("id", ids).order("full_name");
+      students = (profs ?? []) as any;
+    }
+    const { data: comments, error } = await context.supabase
+      .from("qualitative_comments").select("*")
+      .eq("class_id", data.class_id).eq("period_id", data.period_id);
+    if (error) throw new Error(error.message);
+    const byStudent = new Map((comments ?? []).map((c: any) => [c.student_id, c]));
+    return students.map((s) => ({
+      student_id: s.id,
+      student_name: s.full_name,
+      comment: byStudent.get(s.id) ?? null,
+    }));
+  });
+
+const qcSchema = z.object({
+  class_id: z.string().uuid(),
+  period_id: z.string().uuid(),
+  student_id: z.string().uuid(),
+  comment: z.string().max(2000).optional().or(z.literal("")),
+  strengths: z.string().max(1000).optional().or(z.literal("")),
+  areas_to_improve: z.string().max(1000).optional().or(z.literal("")),
+  conduct_rating: z.string().max(60).optional().or(z.literal("")),
+});
+
+export const upsertQualitativeComment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => qcSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const tenantId = await getTenantId(context);
+    const { error } = await context.supabase.from("qualitative_comments").upsert({
+      tenant_id: tenantId,
+      class_id: data.class_id,
+      period_id: data.period_id,
+      student_id: data.student_id,
+      comment: data.comment || "",
+      strengths: data.strengths || null,
+      areas_to_improve: data.areas_to_improve || null,
+      conduct_rating: data.conduct_rating || null,
+      created_by: context.userId,
+    }, { onConflict: "class_id,student_id,period_id" });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
