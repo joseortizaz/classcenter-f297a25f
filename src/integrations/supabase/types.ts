@@ -184,6 +184,7 @@ export type Database = {
       }
       announcements: {
         Row: {
+          audience_roles: Database["public"]["Enums"]["app_role"][] | null
           body: string | null
           created_at: string
           expires_at: string | null
@@ -193,6 +194,7 @@ export type Database = {
           urgency: Database["public"]["Enums"]["urgency_level"]
         }
         Insert: {
+          audience_roles?: Database["public"]["Enums"]["app_role"][] | null
           body?: string | null
           created_at?: string
           expires_at?: string | null
@@ -202,6 +204,7 @@ export type Database = {
           urgency?: Database["public"]["Enums"]["urgency_level"]
         }
         Update: {
+          audience_roles?: Database["public"]["Enums"]["app_role"][] | null
           body?: string | null
           created_at?: string
           expires_at?: string | null
@@ -1433,6 +1436,68 @@ export type Database = {
             foreignKeyName: "profiles_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_card_templates: {
+        Row: {
+          created_at: string
+          footer_text: string | null
+          grade_bands: Json
+          header_subtitle: string | null
+          header_title: string | null
+          logo_url: string | null
+          passing_score: number | null
+          scale_max: number | null
+          scale_min: number | null
+          show_attendance: boolean
+          show_conduct: boolean
+          show_observations: boolean
+          signatures: Json
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          footer_text?: string | null
+          grade_bands?: Json
+          header_subtitle?: string | null
+          header_title?: string | null
+          logo_url?: string | null
+          passing_score?: number | null
+          scale_max?: number | null
+          scale_min?: number | null
+          show_attendance?: boolean
+          show_conduct?: boolean
+          show_observations?: boolean
+          signatures?: Json
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          footer_text?: string | null
+          grade_bands?: Json
+          header_subtitle?: string | null
+          header_title?: string | null
+          logo_url?: string | null
+          passing_score?: number | null
+          scale_max?: number | null
+          scale_min?: number | null
+          show_attendance?: boolean
+          show_conduct?: boolean
+          show_observations?: boolean
+          signatures?: Json
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_card_templates_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
