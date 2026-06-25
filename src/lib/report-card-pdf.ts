@@ -8,6 +8,7 @@ export type ReportCardData = {
   subjects: Array<{ subject: string; className: string; average: number | null; count: number }>;
   overall: number | null;
   attendance: { presents: number; absents: number; late: number; total: number; percentage: number | null };
+  comments?: Array<{ subject: string; comment: string; strengths: string; areas_to_improve: string; conduct_rating: string }>;
   issuedAt: string;
 };
 
