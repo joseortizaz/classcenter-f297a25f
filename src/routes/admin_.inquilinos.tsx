@@ -19,9 +19,11 @@ type TenantRow = {
   contact_email: string | null; contact_phone: string | null; address: string | null;
   primary_color: string | null; accent_color: string | null;
   logo_url: string | null; hero_image_url: string | null;
-  is_active: boolean; created_at: string;
+  is_active: boolean; archived_at: string | null; created_at: string;
   _users: number; _classes: number;
 };
+
+type StatusFilter = "all" | "active" | "suspended" | "archived";
 
 const empty = {
   name: "", slug: "", tagline: "", contact_email: "", contact_phone: "", address: "",
