@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      absence_justifications: {
+        Row: {
+          absence_date: string
+          attachment_url: string | null
+          created_at: string
+          id: string
+          parent_id: string
+          reason: string
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          student_id: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          absence_date: string
+          attachment_url?: string | null
+          created_at?: string
+          id?: string
+          parent_id: string
+          reason: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          student_id: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          absence_date?: string
+          attachment_url?: string | null
+          created_at?: string
+          id?: string
+          parent_id?: string
+          reason?: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          student_id?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       academic_offerings: {
         Row: {
           age_range: string | null
@@ -171,6 +219,63 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      appointment_requests: {
+        Row: {
+          alternative_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          id: string
+          modality: string
+          parent_id: string
+          preferred_at: string
+          reason: string | null
+          staff_notes: string | null
+          status: string
+          student_id: string
+          subject: string
+          target_role: string
+          target_user_id: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          alternative_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          modality?: string
+          parent_id: string
+          preferred_at: string
+          reason?: string | null
+          staff_notes?: string | null
+          status?: string
+          student_id: string
+          subject: string
+          target_role: string
+          target_user_id: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          alternative_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          modality?: string
+          parent_id?: string
+          preferred_at?: string
+          reason?: string | null
+          staff_notes?: string | null
+          status?: string
+          student_id?: string
+          subject?: string
+          target_role?: string
+          target_user_id?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       assignment_submissions: {
         Row: {
@@ -573,6 +678,106 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consent_requests: {
+        Row: {
+          category: string | null
+          class_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          is_active: boolean
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          class_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          is_active?: boolean
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          class_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          is_active?: boolean
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consent_requests_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consent_responses: {
+        Row: {
+          created_at: string
+          decision: string
+          id: string
+          notes: string | null
+          parent_id: string
+          request_id: string
+          signature_name: string
+          signed_at: string
+          student_id: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          decision: string
+          id?: string
+          notes?: string | null
+          parent_id: string
+          request_id: string
+          signature_name: string
+          signed_at?: string
+          student_id: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          decision?: string
+          id?: string
+          notes?: string | null
+          parent_id?: string
+          request_id?: string
+          signature_name?: string
+          signed_at?: string
+          student_id?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consent_responses_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "consent_requests"
             referencedColumns: ["id"]
           },
         ]
