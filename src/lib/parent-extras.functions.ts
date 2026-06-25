@@ -57,7 +57,7 @@ export const listConsentsForParent = createServerFn({ method: "GET" })
         out.push({
           ...req,
           student_id: sid,
-          student_name: k.student?.full_name ?? "",
+          student_name: nameByKid.get(sid) ?? "",
           response: respMap.get(`${req.id}:${sid}`) ?? null,
         });
       }
