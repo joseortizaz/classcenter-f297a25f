@@ -2291,6 +2291,7 @@ export type Database = {
         | "teacher"
         | "parent"
         | "student"
+        | "secretary"
       attendance_status: "present" | "absent" | "late" | "excused"
       referral_status: "pending" | "in_progress" | "completed" | "cancelled"
       referral_type: "internal" | "external"
@@ -2431,6 +2432,7 @@ export const Constants = {
         "teacher",
         "parent",
         "student",
+        "secretary",
       ],
       attendance_status: ["present", "absent", "late", "excused"],
       referral_status: ["pending", "in_progress", "completed", "cancelled"],
