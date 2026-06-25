@@ -26,6 +26,8 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdmisionesRouteImport } from './routes/admisiones'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EstudianteProgresoRouteImport } from './routes/estudiante.progreso'
+import { Route as EstudianteCalendarioRouteImport } from './routes/estudiante.calendario'
 import { Route as BienestarStudentIdRouteImport } from './routes/bienestar.$studentId'
 import { Route as AdminSuperadminRouteImport } from './routes/admin_.superadmin'
 import { Route as AdminReportesRouteImport } from './routes/admin_.reportes'
@@ -122,6 +124,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EstudianteProgresoRoute = EstudianteProgresoRouteImport.update({
+  id: '/progreso',
+  path: '/progreso',
+  getParentRoute: () => EstudianteRoute,
+} as any)
+const EstudianteCalendarioRoute = EstudianteCalendarioRouteImport.update({
+  id: '/calendario',
+  path: '/calendario',
+  getParentRoute: () => EstudianteRoute,
+} as any)
 const BienestarStudentIdRoute = BienestarStudentIdRouteImport.update({
   id: '/$studentId',
   path: '/$studentId',
@@ -198,6 +210,8 @@ export interface FileRoutesByFullPath {
   '/admin/reportes': typeof AdminReportesRoute
   '/admin/superadmin': typeof AdminSuperadminRoute
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
+  '/estudiante/calendario': typeof EstudianteCalendarioRoute
+  '/estudiante/progreso': typeof EstudianteProgresoRoute
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -227,6 +241,8 @@ export interface FileRoutesByTo {
   '/admin/reportes': typeof AdminReportesRoute
   '/admin/superadmin': typeof AdminSuperadminRoute
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
+  '/estudiante/calendario': typeof EstudianteCalendarioRoute
+  '/estudiante/progreso': typeof EstudianteProgresoRoute
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -257,6 +273,8 @@ export interface FileRoutesById {
   '/admin_/reportes': typeof AdminReportesRoute
   '/admin_/superadmin': typeof AdminSuperadminRoute
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
+  '/estudiante/calendario': typeof EstudianteCalendarioRoute
+  '/estudiante/progreso': typeof EstudianteProgresoRoute
   '/admin_/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -288,6 +306,8 @@ export interface FileRouteTypes {
     | '/admin/reportes'
     | '/admin/superadmin'
     | '/bienestar/$studentId'
+    | '/estudiante/calendario'
+    | '/estudiante/progreso'
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -317,6 +337,8 @@ export interface FileRouteTypes {
     | '/admin/reportes'
     | '/admin/superadmin'
     | '/bienestar/$studentId'
+    | '/estudiante/calendario'
+    | '/estudiante/progreso'
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -346,6 +368,8 @@ export interface FileRouteTypes {
     | '/admin_/reportes'
     | '/admin_/superadmin'
     | '/bienestar/$studentId'
+    | '/estudiante/calendario'
+    | '/estudiante/progreso'
     | '/admin_/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -498,6 +522,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/estudiante/progreso': {
+      id: '/estudiante/progreso'
+      path: '/progreso'
+      fullPath: '/estudiante/progreso'
+      preLoaderRoute: typeof EstudianteProgresoRouteImport
+      parentRoute: typeof EstudianteRoute
+    }
+    '/estudiante/calendario': {
+      id: '/estudiante/calendario'
+      path: '/calendario'
+      fullPath: '/estudiante/calendario'
+      preLoaderRoute: typeof EstudianteCalendarioRouteImport
+      parentRoute: typeof EstudianteRoute
+    }
     '/bienestar/$studentId': {
       id: '/bienestar/$studentId'
       path: '/$studentId'
@@ -584,10 +622,14 @@ const BienestarRouteWithChildren = BienestarRoute._addFileChildren(
 )
 
 interface EstudianteRouteChildren {
+  EstudianteCalendarioRoute: typeof EstudianteCalendarioRoute
+  EstudianteProgresoRoute: typeof EstudianteProgresoRoute
   EstudianteClaseClassIdRoute: typeof EstudianteClaseClassIdRoute
 }
 
 const EstudianteRouteChildren: EstudianteRouteChildren = {
+  EstudianteCalendarioRoute: EstudianteCalendarioRoute,
+  EstudianteProgresoRoute: EstudianteProgresoRoute,
   EstudianteClaseClassIdRoute: EstudianteClaseClassIdRoute,
 }
 
