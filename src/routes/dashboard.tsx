@@ -57,6 +57,7 @@ function Dashboard() {
     has("parent") && { to: "/padre", icon: Users, title: "Portal de Padres", desc: "Sigue el progreso de tus hijos.", color: "primary" as const },
     (has("parent") || has("student")) && { to: "/mis-finanzas", icon: Receipt, title: "Mis Pagos", desc: "Estado de cuenta y facturas.", color: "primary" as const },
     has("psychologist") && { to: "/bienestar", icon: HeartPulse, title: "Bienestar Psicológico", desc: "Fichas, bitácora cifrada y derivaciones.", color: "wellbeing" as const },
+    has("secretary") && { to: "/secretaria", icon: ClipboardList, title: "Secretaría Docente", desc: "Trámites, constancias, anuncios y agenda.", color: "primary" as const },
     { to: "/mensajes", icon: MessagesSquare, title: "Mensajes", desc: "Comunicación con la comunidad escolar.", color: "primary" as const },
   ].filter(Boolean) as { to: string; icon: any; title: string; desc: string; color: "primary" | "wellbeing" }[];
 
