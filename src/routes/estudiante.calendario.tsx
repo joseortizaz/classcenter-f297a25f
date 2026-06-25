@@ -7,7 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { getStudentCalendar } from "@/lib/student-extras.functions";
 import { CalendarDays, ChevronLeft, ChevronRight, ClipboardList, MapPin } from "lucide-react";
 
-export const Route = createFileRoute("/estudiante.calendario")({
+export const Route = createFileRoute("/estudiante/calendario")({
   head: () => ({ meta: [{ title: "Mi calendario — Class Center" }] }),
   component: StudentCalendar,
 });
