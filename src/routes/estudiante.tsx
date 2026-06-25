@@ -63,11 +63,20 @@ export function StudentDashboard({ data, title, subtitle, back, studentId }: { d
         <div className="text-muted-foreground">Cargando…</div>
       ) : (
         <div className="space-y-8">
+          <div className="flex flex-wrap gap-2">
+            <Link to="/estudiante/calendario" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm hover:border-primary">
+              <CalendarDays className="h-4 w-4 text-primary" /> Mi calendario
+            </Link>
+            <Link to="/estudiante/progreso" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm hover:border-primary">
+              <TrendingUp className="h-4 w-4 text-primary" /> Mi progreso
+            </Link>
+          </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <Stat icon={GraduationCap} label="Asignaturas" value={data.classes.length} />
             <Stat icon={CalendarClock} label="Próximas entregas" value={upcoming.length} />
             <Stat icon={CheckCircle2} label="Asistencia" value={attRate == null ? "—" : `${attRate}%`} />
           </div>
+
 
           <section>
             <h2 className="font-display text-xl font-semibold">Próximas entregas (7 días)</h2>
