@@ -8,7 +8,7 @@ import { getStudentProgress } from "@/lib/student-extras.functions";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
 import { TrendingUp } from "lucide-react";
 
-export const Route = createFileRoute("/estudiante.progreso")({
+export const Route = createFileRoute("/estudiante/progreso")({
   head: () => ({ meta: [{ title: "Mi progreso — Class Center" }] }),
   component: StudentProgress,
 });
