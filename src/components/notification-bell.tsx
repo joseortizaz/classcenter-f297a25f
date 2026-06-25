@@ -87,13 +87,10 @@ export function NotificationBell() {
         },
       )
       .subscribe();
-        () => qc.invalidateQueries({ queryKey: ["notifications"] }),
-      )
-      .subscribe();
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, qc]);
+  }, [user, qc, prefs?.push_enabled, prefs?.quiet_hours_start, prefs?.quiet_hours_end]);
 
   const unread = items.filter((n: any) => !n.read_at).length;
 
