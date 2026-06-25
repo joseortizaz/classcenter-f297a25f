@@ -312,7 +312,7 @@ function StudentAssignmentRow({ assignment, classId }: { assignment: any; classI
               </a>
             )}
             {sub.attachment_path && (
-              <button onClick={() => openAttachment(sub.attachment_path)}
+              <button onClick={() => openAttachment(sub.attachment_path!)}
                 className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-muted">
                 <Download className="h-3 w-3" /> {sub.attachment_name ?? "Archivo"}
               </button>
