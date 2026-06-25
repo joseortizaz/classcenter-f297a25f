@@ -84,6 +84,20 @@ export const setTenantActive = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const setTenantArchived = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid(), archived: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireSuperAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const patch: any = data.archived
+      ? { archived_at: new Date().toISOString(), is_active: false }
+      : { archived_at: null };
+    const { error } = await supabaseAdmin.from("tenants").update(patch).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 const ALLOWED_LOGO = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
 const ALLOWED_HERO = ["image/png", "image/jpeg", "image/webp"];
 const MAX_LOGO = 1 * 1024 * 1024;       // 1 MB
