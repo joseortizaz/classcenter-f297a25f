@@ -16,11 +16,15 @@ export const listConsentsForParent = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data: kids, error: kErr } = await supabase
-      .from("parent_links").select("student_id, student:profiles!parent_links_student_id_fkey(id,full_name)")
-      .eq("parent_id", userId);
+      .from("parent_links").select("student_id").eq("parent_id", userId);
     if (kErr) throw new Error(kErr.message);
     const kidIds = (kids ?? []).map((k: any) => k.student_id);
     if (kidIds.length === 0) return [];
+    const { data: kidProfiles } = await supabase
+      .from("profiles").select("id,full_name").in("id", kidIds);
+    const nameByKid = new Map<string, string>(
+      (kidProfiles ?? []).map((p: any) => [p.id, p.full_name ?? ""])
+    );
 
     // Find enrollments for kids (to filter by class)
     const { data: enrolls } = await supabase
