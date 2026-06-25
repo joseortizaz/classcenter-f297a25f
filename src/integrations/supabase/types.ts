@@ -1441,6 +1441,80 @@ export type Database = {
           },
         ]
       }
+      qualitative_comments: {
+        Row: {
+          areas_to_improve: string | null
+          class_id: string
+          comment: string
+          conduct_rating: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          period_id: string
+          strengths: string | null
+          student_id: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          areas_to_improve?: string | null
+          class_id: string
+          comment?: string
+          conduct_rating?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          period_id: string
+          strengths?: string | null
+          student_id: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          areas_to_improve?: string | null
+          class_id?: string
+          comment?: string
+          conduct_rating?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          period_id?: string
+          strengths?: string | null
+          student_id?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qualitative_comments_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "qualitative_comments_period_id_fkey"
+            columns: ["period_id"]
+            isOneToOne: false
+            referencedRelation: "academic_periods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "qualitative_comments_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "qualitative_comments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       report_card_templates: {
         Row: {
           created_at: string
