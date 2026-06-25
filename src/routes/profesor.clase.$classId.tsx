@@ -178,17 +178,10 @@ function AssignmentsTab({ classId }: { classId: string }) {
           </div>
         )}
         {rows.map((a: any) => (
-          <div key={a.id} className="rounded-xl border border-border bg-card p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-semibold">{a.title}</div>
-              <div className="text-xs text-muted-foreground">
-                {a.due_date ? `Entrega: ${a.due_date}` : "Sin fecha"} · {a.max_score} pts
-              </div>
-            </div>
-            {a.description && <p className="mt-1 text-sm text-muted-foreground">{a.description}</p>}
-          </div>
+          <AssignmentCard key={a.id} assignment={a} />
         ))}
       </div>
+
       <form
         onSubmit={(e) => { e.preventDefault(); mut.mutate(); }}
         className="space-y-3 rounded-xl border border-border bg-card p-4"
