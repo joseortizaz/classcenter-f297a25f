@@ -24,7 +24,7 @@ export const Route = createFileRoute("/profesor/clase/$classId")({
   component: ClassDetail,
 });
 
-type Tab = "aula" | "asistencia" | "tareas" | "calificaciones";
+type Tab = "aula" | "cronograma" | "asistencia" | "reporte" | "tareas" | "rubricas" | "calificaciones";
 
 function ClassDetail() {
   const { classId } = Route.useParams();
