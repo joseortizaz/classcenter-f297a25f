@@ -81,14 +81,31 @@ function TenantsPanel() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["super-tenants"] }),
     onError: (e: any) => toast.error(e.message ?? "Error"),
   });
+  const archive = useMutation({
+    mutationFn: (v: { id: string; archived: boolean }) => fnArchive({ data: v }),
+    onSuccess: (_d, v) => {
+      qc.invalidateQueries({ queryKey: ["super-tenants"] });
+      toast.success(v.archived ? "Inquilino archivado" : "Inquilino restaurado");
+    },
+    onError: (e: any) => toast.error(e.message ?? "Error"),
+  });
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    if (!term) return tenants as TenantRow[];
-    return (tenants as TenantRow[]).filter((t) =>
+    let list = tenants as TenantRow[];
+    if (statusFilter !== "all") {
+      list = list.filter((t) => {
+        if (statusFilter === "archived") return !!t.archived_at;
+        if (statusFilter === "active") return !t.archived_at && t.is_active;
+        if (statusFilter === "suspended") return !t.archived_at && !t.is_active;
+        return true;
+      });
+    }
+    if (!term) return list;
+    return list.filter((t) =>
       t.name.toLowerCase().includes(term) || t.slug.toLowerCase().includes(term) || (t.contact_email ?? "").toLowerCase().includes(term)
     );
-  }, [tenants, q]);
+  }, [tenants, q, statusFilter]);
 
   if (isError) {
     return (
