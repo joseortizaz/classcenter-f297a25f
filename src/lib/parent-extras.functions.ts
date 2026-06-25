@@ -110,12 +110,17 @@ export const listAbsenceJustifications = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data, error } = await supabase
-      .from("absence_justifications")
-      .select("*, student:profiles!absence_justifications_student_id_fkey(id,full_name)")
+      .from("absence_justifications").select("*")
       .eq("parent_id", userId)
       .order("absence_date", { ascending: false });
     if (error) throw new Error(error.message);
-    return data ?? [];
+    const ids = Array.from(new Set((data ?? []).map((r: any) => r.student_id)));
+    let names = new Map<string, string>();
+    if (ids.length) {
+      const { data: ps } = await supabase.from("profiles").select("id,full_name").in("id", ids);
+      names = new Map((ps ?? []).map((p: any) => [p.id, p.full_name ?? ""]));
+    }
+    return (data ?? []).map((r: any) => ({ ...r, student_name: names.get(r.student_id) ?? "" }));
   });
 
 export const submitAbsenceJustification = createServerFn({ method: "POST" })
