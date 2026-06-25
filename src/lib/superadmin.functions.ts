@@ -28,7 +28,7 @@ export const listTenants = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: tenants, error } = await supabaseAdmin
       .from("tenants")
-      .select("id,name,slug,tagline,contact_email,contact_phone,address,primary_color,accent_color,logo_url,hero_image_url,is_active,created_at")
+      .select("id,name,slug,tagline,contact_email,contact_phone,address,primary_color,accent_color,logo_url,hero_image_url,is_active,archived_at,created_at")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     const ids = (tenants ?? []).map((t: any) => t.id);
