@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
 import { getStudentOverview } from "@/lib/academic.functions";
-import { CalendarClock, GraduationCap, CheckCircle2, BookOpen, CalendarDays, TrendingUp } from "lucide-react";
+import { CalendarClock, GraduationCap, CheckCircle2, BookOpen, CalendarDays, TrendingUp, Bell } from "lucide-react";
 import { ReportCardButton } from "@/components/report-card-button";
 
 export const Route = createFileRoute("/estudiante")({
@@ -69,6 +69,9 @@ export function StudentDashboard({ data, title, subtitle, back, studentId }: { d
             </Link>
             <Link to="/estudiante/progreso" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm hover:border-primary">
               <TrendingUp className="h-4 w-4 text-primary" /> Mi progreso
+            </Link>
+            <Link to="/estudiante/notificaciones" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm hover:border-primary">
+              <Bell className="h-4 w-4 text-primary" /> Notificaciones
             </Link>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
