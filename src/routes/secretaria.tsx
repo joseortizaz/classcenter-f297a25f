@@ -193,13 +193,13 @@ function TramitesTab() {
             className="space-y-3"
           >
             <Field label="Estudiante">
-              <select name="student_id" required className="select">
+              <select name="student_id" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                 <option value="">— Selecciona —</option>
                 {(students ?? []).map((s: any) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
               </select>
             </Field>
             <Field label="Tipo de trámite">
-              <select name="request_type" required className="select">
+              <select name="request_type" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                 <option>Constancia de estudios</option>
                 <option>Constancia de notas</option>
                 <option>Constancia de buena conducta</option>
@@ -209,7 +209,7 @@ function TramitesTab() {
               </select>
             </Field>
             <Field label="Detalles">
-              <textarea name="details" rows={3} className="select" placeholder="Información adicional…" />
+              <textarea name="details" rows={3} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" placeholder="Información adicional…" />
             </Field>
             <button className="w-full rounded-md bg-primary py-2 text-sm text-primary-foreground hover:bg-primary/90">Crear</button>
           </form>
@@ -225,11 +225,11 @@ function ProcessForm({ row, onSubmit }: { row: any; onSubmit: (v: any) => void }
   const [url, setUrl] = useState(row.document_url ?? "");
   return (
     <div className="mt-3 grid gap-2 border-t border-border/60 pt-3 sm:grid-cols-[1fr_2fr_2fr_auto]">
-      <select value={status} onChange={(e) => setStatus(e.target.value)} className="select text-xs">
+      <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-xs">
         {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
       </select>
-      <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notas internas" className="select text-xs" />
-      <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="URL del documento (opcional)" className="select text-xs" />
+      <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notas internas" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-xs" />
+      <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="URL del documento (opcional)" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-xs" />
       <button
         onClick={() => onSubmit({ status, resolution_notes: notes, document_url: url })}
         className="inline-flex items-center justify-center gap-1 rounded-md bg-foreground px-3 py-2 text-xs text-background hover:opacity-90">
@@ -282,13 +282,13 @@ function ConstanciasTab() {
         <h3 className="font-medium">Generar constancia</h3>
         <div className="mt-3 space-y-3">
           <Field label="Estudiante">
-            <select value={studentId} onChange={(e) => setStudentId(e.target.value)} className="select">
+            <select value={studentId} onChange={(e) => setStudentId(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
               <option value="">— Selecciona —</option>
               {(students ?? []).map((s: any) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
             </select>
           </Field>
           <Field label="Tipo">
-            <select value={kind} onChange={(e) => setKind(e.target.value as any)} className="select">
+            <select value={kind} onChange={(e) => setKind(e.target.value as any)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
               <option value="estudios">Constancia de estudios</option>
               <option value="conducta">Constancia de buena conducta</option>
               <option value="notas">Constancia de calificaciones</option>
@@ -356,8 +356,8 @@ function DirectorioTab() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar nombre…" className="select max-w-xs" />
-        <select value={role} onChange={(e) => setRole(e.target.value)} className="select max-w-xs">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar nombre…" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm max-w-xs" />
+        <select value={role} onChange={(e) => setRole(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm max-w-xs">
           <option value="all">Todos los roles</option>
           <option value="student">Estudiantes</option>
           <option value="teacher">Profesores</option>
@@ -466,17 +466,17 @@ function AnunciosTab() {
               });
             }} className="space-y-3"
           >
-            <Field label="Título"><input name="title" required className="select" /></Field>
-            <Field label="Mensaje"><textarea name="body" rows={4} className="select" /></Field>
+            <Field label="Título"><input name="title" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
+            <Field label="Mensaje"><textarea name="body" rows={4} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Urgencia">
-                <select name="urgency" defaultValue="info" className="select">
+                <select name="urgency" defaultValue="info" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                   <option value="info">Informativo</option>
                   <option value="importante">Importante</option>
                   <option value="urgente">Urgente</option>
                 </select>
               </Field>
-              <Field label="Expira (opcional)"><input type="datetime-local" name="expires_at" className="select" /></Field>
+              <Field label="Expira (opcional)"><input type="datetime-local" name="expires_at" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
             </div>
             <button className="w-full rounded-md bg-primary py-2 text-sm text-primary-foreground hover:bg-primary/90">Publicar</button>
           </form>
@@ -561,15 +561,15 @@ function EventosTab() {
               });
             }} className="space-y-3"
           >
-            <Field label="Título"><input name="title" required className="select" /></Field>
+            <Field label="Título"><input name="title" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Inicio"><input type="datetime-local" name="starts_at" required className="select" /></Field>
-              <Field label="Fin"><input type="datetime-local" name="ends_at" className="select" /></Field>
+              <Field label="Inicio"><input type="datetime-local" name="starts_at" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
+              <Field label="Fin"><input type="datetime-local" name="ends_at" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Lugar"><input name="location" className="select" /></Field>
+              <Field label="Lugar"><input name="location" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
               <Field label="Categoría">
-                <select name="category" defaultValue="academico" className="select">
+                <select name="category" defaultValue="academico" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                   <option value="academico">Académico</option>
                   <option value="deportivo">Deportivo</option>
                   <option value="cultural">Cultural</option>
@@ -578,7 +578,7 @@ function EventosTab() {
                 </select>
               </Field>
             </div>
-            <Field label="Descripción"><textarea name="description" rows={3} className="select" /></Field>
+            <Field label="Descripción"><textarea name="description" rows={3} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="is_published" defaultChecked /> Publicar de inmediato
             </label>
