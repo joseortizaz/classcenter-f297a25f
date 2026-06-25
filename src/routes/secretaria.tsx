@@ -628,8 +628,3 @@ function ErrorBox({ message }: { message?: string }) {
     </div>
   );
 }
-
-// tailwind shorthand for inputs (added inline via classes)
-declare module "react" {
-  interface HTMLAttributes<T> { _?: never }
-}
