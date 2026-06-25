@@ -13,7 +13,7 @@ import {
   listBookableStaff,
 } from "@/lib/parent-extras.functions";
 
-export const Route = createFileRoute("/padre_.gestiones")({
+export const Route = createFileRoute("/padre_/gestiones")({
   head: () => ({ meta: [{ title: "Gestiones — Portal de padres" }] }),
   component: ParentExtras,
 });
@@ -121,7 +121,7 @@ function ConsentsPanel() {
         </div>
       )}
 
-      {signing && <SignDialog item={signing} onClose={() => setSigning(null)} onSubmit={(d) => mut.mutate(d)} loading={mut.isPending} />}
+      {signing && <SignDialog item={signing} onClose={() => setSigning(null)} onSubmit={(d: any) => mut.mutate(d)} loading={mut.isPending} />}
     </section>
   );
 }

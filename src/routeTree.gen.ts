@@ -26,6 +26,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdmisionesRouteImport } from './routes/admisiones'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PadreGestionesRouteImport } from './routes/padre_.gestiones'
 import { Route as EstudianteProgresoRouteImport } from './routes/estudiante.progreso'
 import { Route as EstudianteCalendarioRouteImport } from './routes/estudiante.calendario'
 import { Route as BienestarGestionRouteImport } from './routes/bienestar_.gestion'
@@ -125,6 +126,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PadreGestionesRoute = PadreGestionesRouteImport.update({
+  id: '/padre_/gestiones',
+  path: '/padre/gestiones',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EstudianteProgresoRoute = EstudianteProgresoRouteImport.update({
   id: '/progreso',
   path: '/progreso',
@@ -219,6 +225,7 @@ export interface FileRoutesByFullPath {
   '/bienestar/gestion': typeof BienestarGestionRoute
   '/estudiante/calendario': typeof EstudianteCalendarioRoute
   '/estudiante/progreso': typeof EstudianteProgresoRoute
+  '/padre/gestiones': typeof PadreGestionesRoute
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -251,6 +258,7 @@ export interface FileRoutesByTo {
   '/bienestar/gestion': typeof BienestarGestionRoute
   '/estudiante/calendario': typeof EstudianteCalendarioRoute
   '/estudiante/progreso': typeof EstudianteProgresoRoute
+  '/padre/gestiones': typeof PadreGestionesRoute
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -284,6 +292,7 @@ export interface FileRoutesById {
   '/bienestar_/gestion': typeof BienestarGestionRoute
   '/estudiante/calendario': typeof EstudianteCalendarioRoute
   '/estudiante/progreso': typeof EstudianteProgresoRoute
+  '/padre_/gestiones': typeof PadreGestionesRoute
   '/admin_/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -318,6 +327,7 @@ export interface FileRouteTypes {
     | '/bienestar/gestion'
     | '/estudiante/calendario'
     | '/estudiante/progreso'
+    | '/padre/gestiones'
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -350,6 +360,7 @@ export interface FileRouteTypes {
     | '/bienestar/gestion'
     | '/estudiante/calendario'
     | '/estudiante/progreso'
+    | '/padre/gestiones'
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -382,6 +393,7 @@ export interface FileRouteTypes {
     | '/bienestar_/gestion'
     | '/estudiante/calendario'
     | '/estudiante/progreso'
+    | '/padre_/gestiones'
     | '/admin_/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -412,6 +424,7 @@ export interface RootRouteChildren {
   AdminReportesRoute: typeof AdminReportesRoute
   AdminSuperadminRoute: typeof AdminSuperadminRoute
   BienestarGestionRoute: typeof BienestarGestionRoute
+  PadreGestionesRoute: typeof PadreGestionesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -533,6 +546,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/padre_/gestiones': {
+      id: '/padre_/gestiones'
+      path: '/padre/gestiones'
+      fullPath: '/padre/gestiones'
+      preLoaderRoute: typeof PadreGestionesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estudiante/progreso': {
@@ -706,6 +726,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminReportesRoute: AdminReportesRoute,
   AdminSuperadminRoute: AdminSuperadminRoute,
   BienestarGestionRoute: BienestarGestionRoute,
+  PadreGestionesRoute: PadreGestionesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
