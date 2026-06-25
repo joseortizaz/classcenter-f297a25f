@@ -116,6 +116,22 @@ export const getReportCardData = createServerFn({ method: "POST" })
     }
     const attendancePct = total > 0 ? Math.round((presents / total) * 1000) / 10 : null;
 
+    // Qualitative comments for the period
+    const { data: qcs } = await context.supabase
+      .from("qualitative_comments")
+      .select("class_id, comment, strengths, areas_to_improve, conduct_rating")
+      .eq("student_id", data.studentId)
+      .eq("period_id", data.periodId)
+      .in("class_id", classIds.length ? classIds : ["00000000-0000-0000-0000-000000000000"]);
+    const classNameById = new Map(classes.map((c: any) => [c.id, c.subjects?.name ?? c.name]));
+    const comments = (qcs ?? []).map((q: any) => ({
+      subject: classNameById.get(q.class_id) ?? "—",
+      comment: q.comment ?? "",
+      strengths: q.strengths ?? "",
+      areas_to_improve: q.areas_to_improve ?? "",
+      conduct_rating: q.conduct_rating ?? "",
+    }));
+
     return {
       tenant: { name: tenant?.name ?? "Class Center" },
       student: { id: student?.id, name: student?.full_name ?? "Estudiante" },
@@ -123,6 +139,7 @@ export const getReportCardData = createServerFn({ method: "POST" })
       subjects,
       overall,
       attendance: { presents, absents, late, total, percentage: attendancePct },
+      comments,
       issuedAt: new Date().toISOString(),
     };
   });
