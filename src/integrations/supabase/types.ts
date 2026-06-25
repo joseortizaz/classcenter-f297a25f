@@ -280,6 +280,50 @@ export type Database = {
           },
         ]
       }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          created_at: string
+          entity: string | null
+          entity_id: string | null
+          id: string
+          metadata: Json
+          tenant_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          entity?: string | null
+          entity_id?: string | null
+          id?: string
+          metadata?: Json
+          tenant_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          entity?: string | null
+          entity_id?: string | null
+          id?: string
+          metadata?: Json
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       class_materials: {
         Row: {
           attachment_mime: string | null
@@ -758,6 +802,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      landing_templates: {
+        Row: {
+          accent_color: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          layout: Json
+          name: string
+          preview_image_url: string | null
+          primary_color: string | null
+          updated_at: string
+        }
+        Insert: {
+          accent_color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          layout?: Json
+          name: string
+          preview_image_url?: string | null
+          primary_color?: string | null
+          updated_at?: string
+        }
+        Update: {
+          accent_color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          layout?: Json
+          name?: string
+          preview_image_url?: string | null
+          primary_color?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       messages: {
         Row: {
