@@ -60,6 +60,7 @@ function TenantsPanel() {
   const fnCreate = useServerFn(createTenant);
   const fnUpdate = useServerFn(updateTenant);
   const fnToggle = useServerFn(setTenantActive);
+  const fnArchive = useServerFn(setTenantArchived);
 
   const { data: tenants = [], isLoading, isError, error } = useQuery({
     queryKey: ["super-tenants"], queryFn: () => fnList(), enabled: !!user && isSuper === true, retry: false,
