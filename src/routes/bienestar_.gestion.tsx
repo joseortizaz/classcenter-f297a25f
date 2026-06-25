@@ -146,7 +146,7 @@ function TemplatesPanel() {
         </div>
       )}
 
-      {editing && <TemplateEditor initial={editing} onClose={() => setEditing(null)} onSave={(d) => saveMut.mutate(d)} saving={saveMut.isPending} />}
+      {editing && <TemplateEditor initial={editing} onClose={() => setEditing(null)} onSave={(d: any) => saveMut.mutate(d)} saving={saveMut.isPending} />}
     </section>
   );
 }
@@ -480,7 +480,7 @@ function AgendaPanel() {
         </div>
       )}
 
-      {editing && <ApptEditor initial={editing} students={students as any[]} onClose={() => setEditing(null)} onSave={(d) => saveMut.mutate(d)} saving={saveMut.isPending} />}
+      {editing && <ApptEditor initial={editing} students={students as any[]} onClose={() => setEditing(null)} onSave={(d: any) => saveMut.mutate(d)} saving={saveMut.isPending} />}
     </section>
   );
 }
