@@ -37,6 +37,7 @@ function TenantsPanel() {
   const [editing, setEditing] = useState<TenantRow | null>(null);
   const [creating, setCreating] = useState(false);
   const [q, setQ] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const [isSuper, setIsSuper] = useState<boolean | null>(null);
 
