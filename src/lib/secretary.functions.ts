@@ -159,7 +159,7 @@ export const createAnnouncement = createServerFn({ method: "POST" })
     z.object({
       title: z.string().trim().min(1).max(160),
       body: z.string().trim().max(4000).optional().or(z.literal("")),
-      urgency: z.enum(["low", "normal", "high", "critical"]).default("normal"),
+      urgency: z.enum(["info", "importante", "urgente"]).default("info"),
       expires_at: z.string().optional().or(z.literal("")),
     }).parse(d)
   )
