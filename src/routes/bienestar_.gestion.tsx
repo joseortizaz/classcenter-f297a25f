@@ -15,7 +15,7 @@ import {
   listStudentsLite,
 } from "@/lib/psychologist-extras.functions";
 
-export const Route = createFileRoute("/bienestar_.gestion")({
+export const Route = createFileRoute("/bienestar_/gestion")({
   head: () => ({ meta: [{ title: "Gestión psicológica — Class Center" }] }),
   component: PsychPanel,
 });
@@ -552,7 +552,8 @@ function ApptEditor({ initial, students, onClose, onSave, saving }: any) {
 }
 
 // ====================== generic inputs ======================
-function Input({ label, value, onChange, type = "text", required, placeholder, className }: any) {
+type InputProps = { label: string; value: any; onChange: (v: string) => void; type?: string; required?: boolean; placeholder?: string; className?: string };
+function Input({ label, value, onChange, type = "text", required, placeholder, className }: InputProps) {
   return (
     <div className={className}>
       <label className="block text-xs font-medium text-muted-foreground">{label}</label>
@@ -562,12 +563,13 @@ function Input({ label, value, onChange, type = "text", required, placeholder, c
     </div>
   );
 }
-function Select({ label, value, onChange, options, className }: any) {
+type SelectProps = { label: string; value: any; onChange: (v: string) => void; options: { value: string; label: string }[]; className?: string };
+function Select({ label, value, onChange, options, className }: SelectProps) {
   return (
     <div className={className}>
       <label className="block text-xs font-medium text-muted-foreground">{label}</label>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-        {options.map((o: any) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>
   );
