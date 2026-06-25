@@ -459,3 +459,371 @@ export function MaterialsTab({ classId, canEdit }: { classId: string; canEdit?: 
     </div>
   );
 }
+
+// ===== Assignment card with submissions viewer =====
+const WEEKDAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+
+function AssignmentCard({ assignment }: { assignment: any }) {
+  const [open, setOpen] = useState(false);
+  const fnSubs = useServerFn(listSubmissions);
+  const fnSigned = useServerFn(getSubmissionSignedUrl);
+  const { data: subs = [] } = useQuery({
+    queryKey: ["submissions", assignment.id],
+    queryFn: () => fnSubs({ data: { assignment_id: assignment.id } }),
+    enabled: open,
+  });
+  async function openFile(path: string) {
+    try {
+      const { url } = await fnSigned({ data: { path } });
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (e: any) { toast.error(e.message); }
+  }
+  return (
+    <div className="rounded-xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="font-semibold">{assignment.title}</div>
+        <div className="text-xs text-muted-foreground">
+          {assignment.due_date ? `Entrega: ${assignment.due_date}` : "Sin fecha"} · {assignment.max_score} pts
+        </div>
+      </div>
+      {assignment.description && <p className="mt-1 text-sm text-muted-foreground">{assignment.description}</p>}
+      <button onClick={() => setOpen((v) => !v)}
+        className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs hover:bg-muted">
+        <Inbox className="h-3.5 w-3.5" /> {open ? "Ocultar entregas" : "Ver entregas"}
+        {subs.length ? <span className="rounded-full bg-primary/10 px-1.5 text-primary">{subs.length}</span> : null}
+      </button>
+      {open && (
+        <div className="mt-3 space-y-2">
+          {subs.length === 0 && <div className="text-xs text-muted-foreground">Aún no hay entregas.</div>}
+          {subs.map((s: any) => (
+            <div key={s.id} className="rounded-md border border-border bg-background p-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-medium">{s.student_name ?? s.student_id}</div>
+                <div className="text-xs text-muted-foreground">
+                  {new Date(s.submitted_at).toLocaleString("es-DO")}
+                  {s.is_late && <span className="ml-2 rounded-full bg-rose-100 px-2 py-0.5 text-rose-700">Tarde</span>}
+                </div>
+              </div>
+              {s.content && <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{s.content}</p>}
+              <div className="mt-2 flex flex-wrap gap-2">
+                {s.external_url && (
+                  <a href={s.external_url} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-muted">
+                    <Link2 className="h-3 w-3" /> Enlace
+                  </a>
+                )}
+                {s.attachment_path && (
+                  <button onClick={() => openFile(s.attachment_path)}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-muted">
+                    <Download className="h-3 w-3" /> {s.attachment_name ?? "Archivo"}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ===== Schedule =====
+function ScheduleTab({ classId }: { classId: string }) {
+  const qc = useQueryClient();
+  const fnList = useServerFn(listSchedule);
+  const fnSave = useServerFn(upsertSchedule);
+  const fnDel = useServerFn(deleteSchedule);
+  const { data: rows = [] } = useQuery({
+    queryKey: ["schedule", classId],
+    queryFn: () => fnList({ data: { class_id: classId } }),
+  });
+  const [form, setForm] = useState({ weekday: 0, start_time: "08:00", end_time: "09:00", topic: "", room: "" });
+  const save = useMutation({
+    mutationFn: () => fnSave({ data: { class_id: classId, ...form } as any }),
+    onSuccess: () => {
+      toast.success("Horario guardado");
+      setForm({ weekday: 0, start_time: "08:00", end_time: "09:00", topic: "", room: "" });
+      qc.invalidateQueries({ queryKey: ["schedule", classId] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const del = useMutation({
+    mutationFn: (id: string) => fnDel({ data: { id } }),
+    onSuccess: () => { toast.success("Eliminado"); qc.invalidateQueries({ queryKey: ["schedule", classId] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const byDay = useMemo(() => {
+    const m = new Map<number, any[]>();
+    (rows as any[]).forEach((r) => { const k = r.weekday; if (!m.has(k)) m.set(k, []); m.get(k)!.push(r); });
+    return m;
+  }, [rows]);
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr,320px]">
+      <div className="space-y-3">
+        {WEEKDAYS.map((d, i) => (
+          <div key={i} className="rounded-xl border border-border bg-card p-4">
+            <div className="mb-2 font-semibold">{d}</div>
+            {!byDay.get(i)?.length && <div className="text-xs text-muted-foreground">Sin sesiones programadas.</div>}
+            <div className="space-y-2">
+              {byDay.get(i)?.sort((a, b) => a.start_time.localeCompare(b.start_time)).map((r) => (
+                <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm">
+                  <div>
+                    <span className="font-medium">{r.start_time.slice(0,5)} – {r.end_time.slice(0,5)}</span>
+                    {r.topic && <span className="ml-2 text-muted-foreground">· {r.topic}</span>}
+                    {r.room && <span className="ml-2 text-xs text-muted-foreground">Aula {r.room}</span>}
+                  </div>
+                  <button onClick={() => { if (confirm("¿Eliminar?")) del.mutate(r.id); }}
+                    className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }}
+        className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <div className="flex items-center gap-2 font-semibold"><Plus className="h-4 w-4" /> Añadir sesión</div>
+        <label className="block">
+          <span className="mb-1 block text-xs uppercase tracking-wider text-muted-foreground">Día</span>
+          <select value={form.weekday} onChange={(e) => setForm({ ...form, weekday: Number(e.target.value) })}
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+            {WEEKDAYS.map((d, i) => <option key={i} value={i}>{d}</option>)}
+          </select>
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          <Input label="Inicio" type="time" value={form.start_time} onChange={(v) => setForm({ ...form, start_time: v })} required />
+          <Input label="Fin" type="time" value={form.end_time} onChange={(v) => setForm({ ...form, end_time: v })} required />
+        </div>
+        <Input label="Tema / contenido" value={form.topic} onChange={(v) => setForm({ ...form, topic: v })} />
+        <Input label="Aula" value={form.room} onChange={(v) => setForm({ ...form, room: v })} />
+        <button disabled={save.isPending}
+          className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
+          {save.isPending ? "Guardando…" : "Añadir"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+// ===== Attendance range report =====
+function AttendanceReportTab({ classId }: { classId: string }) {
+  const today = new Date();
+  const ago = new Date(); ago.setDate(today.getDate() - 30);
+  const [start, setStart] = useState(ago.toISOString().slice(0,10));
+  const [end, setEnd] = useState(today.toISOString().slice(0,10));
+  const fnRep = useServerFn(attendanceRangeReport);
+  const { data, refetch, isFetching } = useQuery({
+    queryKey: ["att-report", classId, start, end],
+    queryFn: () => fnRep({ data: { class_id: classId, start_date: start, end_date: end } }),
+  });
+
+  function exportCSV() {
+    if (!data) return;
+    const header = ["Estudiante","Presente","Tarde","Ausente","Justificado","Total","% Asistencia"];
+    const rows = data.students.map((s: any) => [
+      s.full_name ?? "", s.present, s.late, s.absent, s.excused, s.total, s.rate ?? "",
+    ]);
+    const csv = "\ufeff" + [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = `asistencia_${start}_${end}.csv`; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <Input label="Desde" type="date" value={start} onChange={setStart} />
+        <Input label="Hasta" type="date" value={end} onChange={setEnd} />
+        <button onClick={() => refetch()}
+          className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">
+          Actualizar
+        </button>
+        <button onClick={exportCSV} disabled={!data}
+          className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm hover:bg-muted disabled:opacity-50">
+          <Download className="h-4 w-4" /> Exportar CSV
+        </button>
+      </div>
+      {isFetching ? (
+        <div className="text-muted-foreground">Cargando…</div>
+      ) : !data || data.students.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border bg-muted/30 p-6 text-center text-muted-foreground">
+          Sin datos en el rango seleccionado.
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-border">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="px-3 py-2">Estudiante</th>
+                <th className="px-3 py-2">Presente</th>
+                <th className="px-3 py-2">Tarde</th>
+                <th className="px-3 py-2">Ausente</th>
+                <th className="px-3 py-2">Justificado</th>
+                <th className="px-3 py-2">Total</th>
+                <th className="px-3 py-2">% Asistencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.students.map((s: any) => (
+                <tr key={s.id} className="border-t border-border">
+                  <td className="px-3 py-2 font-medium">{s.full_name ?? "—"}</td>
+                  <td className="px-3 py-2 text-emerald-700">{s.present}</td>
+                  <td className="px-3 py-2 text-amber-700">{s.late}</td>
+                  <td className="px-3 py-2 text-rose-700">{s.absent}</td>
+                  <td className="px-3 py-2 text-sky-700">{s.excused}</td>
+                  <td className="px-3 py-2">{s.total}</td>
+                  <td className={`px-3 py-2 font-semibold ${s.rate != null && s.rate < 85 ? "text-rose-700" : ""}`}>
+                    {s.rate == null ? "—" : `${s.rate}%`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ===== Rubrics =====
+function RubricsTab({ classId }: { classId: string }) {
+  const qc = useQueryClient();
+  const fnList = useServerFn(listRubrics);
+  const fnSave = useServerFn(upsertRubric);
+  const fnDel = useServerFn(deleteRubric);
+  const fnAssignments = useServerFn(listAssignments);
+  const { data: rows = [] } = useQuery({
+    queryKey: ["rubrics", classId],
+    queryFn: () => fnList({ data: { class_id: classId } }),
+  });
+  const { data: assignments = [] } = useQuery({
+    queryKey: ["assignments", classId],
+    queryFn: () => fnAssignments({ data: { class_id: classId } }),
+  });
+
+  const empty = { id: undefined as string | undefined, name: "", description: "", assignment_id: "", criteria: [{ label: "", description: "", max_points: 10 }] };
+  const [form, setForm] = useState<any>(empty);
+
+  const save = useMutation({
+    mutationFn: () => fnSave({ data: { class_id: classId, ...form } as any }),
+    onSuccess: () => { toast.success("Rúbrica guardada"); setForm(empty); qc.invalidateQueries({ queryKey: ["rubrics", classId] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const del = useMutation({
+    mutationFn: (id: string) => fnDel({ data: { id } }),
+    onSuccess: () => { toast.success("Eliminada"); qc.invalidateQueries({ queryKey: ["rubrics", classId] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr,380px]">
+      <div className="space-y-3">
+        {rows.length === 0 && (
+          <div className="rounded-xl border border-dashed border-border bg-muted/30 p-6 text-center text-muted-foreground">
+            Aún no has creado rúbricas.
+          </div>
+        )}
+        {(rows as any[]).map((r) => {
+          const total = (r.rubric_criteria ?? []).reduce((s: number, c: any) => s + Number(c.max_points), 0);
+          const linkedTitle = (assignments as any[]).find((a) => a.id === r.assignment_id)?.title;
+          return (
+            <div key={r.id} className="rounded-xl border border-border bg-card p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="font-semibold">{r.name}</div>
+                  {linkedTitle && <div className="text-xs text-muted-foreground">Tarea: {linkedTitle}</div>}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">Total: {total} pts</span>
+                  <button onClick={() => setForm({
+                    id: r.id, name: r.name, description: r.description ?? "",
+                    assignment_id: r.assignment_id ?? "",
+                    criteria: (r.rubric_criteria ?? []).sort((a: any, b: any) => a.position - b.position).map((c: any) => ({
+                      label: c.label, description: c.description ?? "", max_points: Number(c.max_points),
+                    })),
+                  })} className="rounded-md border border-border px-2 py-1 text-xs hover:bg-muted">Editar</button>
+                  <button onClick={() => { if (confirm("¿Eliminar?")) del.mutate(r.id); }}
+                    className="rounded-md p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+              {r.description && <p className="mt-1 text-sm text-muted-foreground">{r.description}</p>}
+              <div className="mt-3 overflow-hidden rounded-md border border-border">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                    <tr><th className="px-3 py-1.5">Criterio</th><th className="px-3 py-1.5">Descripción</th><th className="px-3 py-1.5">Puntos</th></tr>
+                  </thead>
+                  <tbody>
+                    {(r.rubric_criteria ?? []).sort((a: any, b: any) => a.position - b.position).map((c: any) => (
+                      <tr key={c.id} className="border-t border-border">
+                        <td className="px-3 py-1.5 font-medium">{c.label}</td>
+                        <td className="px-3 py-1.5 text-muted-foreground">{c.description ?? "—"}</td>
+                        <td className="px-3 py-1.5">{c.max_points}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); if (!form.name.trim()) return toast.error("Nombre requerido"); save.mutate(); }}
+        className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <div className="flex items-center gap-2 font-semibold"><Plus className="h-4 w-4" /> {form.id ? "Editar rúbrica" : "Nueva rúbrica"}</div>
+        <Input label="Nombre" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
+        <Input label="Descripción" value={form.description} onChange={(v) => setForm({ ...form, description: v })} textarea />
+        <label className="block">
+          <span className="mb-1 block text-xs uppercase tracking-wider text-muted-foreground">Tarea vinculada (opcional)</span>
+          <select value={form.assignment_id} onChange={(e) => setForm({ ...form, assignment_id: e.target.value })}
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+            <option value="">— Ninguna —</option>
+            {(assignments as any[]).map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
+          </select>
+        </label>
+        <div className="space-y-2">
+          <div className="text-xs uppercase tracking-wider text-muted-foreground">Criterios</div>
+          {form.criteria.map((c: any, i: number) => (
+            <div key={i} className="space-y-1 rounded-md border border-border p-2">
+              <div className="flex items-center gap-2">
+                <input value={c.label} onChange={(e) => {
+                  const x = [...form.criteria]; x[i] = { ...x[i], label: e.target.value }; setForm({ ...form, criteria: x });
+                }} placeholder="Criterio" className="flex-1 rounded-md border border-border bg-background px-2 py-1 text-sm" />
+                <input type="number" value={c.max_points} min={0} onChange={(e) => {
+                  const x = [...form.criteria]; x[i] = { ...x[i], max_points: Number(e.target.value) || 0 }; setForm({ ...form, criteria: x });
+                }} className="w-16 rounded-md border border-border bg-background px-2 py-1 text-sm" />
+                <button type="button" onClick={() => {
+                  const x = form.criteria.filter((_: any, k: number) => k !== i); setForm({ ...form, criteria: x.length ? x : [{ label: "", description: "", max_points: 10 }] });
+                }} className="rounded-md p-1 text-muted-foreground hover:text-destructive">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <input value={c.description} onChange={(e) => {
+                const x = [...form.criteria]; x[i] = { ...x[i], description: e.target.value }; setForm({ ...form, criteria: x });
+              }} placeholder="Descripción (opcional)" className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs" />
+            </div>
+          ))}
+          <button type="button" onClick={() => setForm({ ...form, criteria: [...form.criteria, { label: "", description: "", max_points: 10 }] })}
+            className="w-full rounded-md border border-dashed border-border px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted">
+            + Añadir criterio
+          </button>
+        </div>
+        <div className="flex gap-2">
+          {form.id && (
+            <button type="button" onClick={() => setForm(empty)}
+              className="rounded-md border border-border px-3 py-2 text-sm hover:bg-muted">Cancelar</button>
+          )}
+          <button disabled={save.isPending}
+            className="flex-1 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
+            {save.isPending ? "Guardando…" : form.id ? "Actualizar" : "Crear rúbrica"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
