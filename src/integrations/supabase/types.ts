@@ -1638,6 +1638,167 @@ export type Database = {
           },
         ]
       }
+      wellbeing_appointments: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          duration_minutes: number
+          id: string
+          location: string | null
+          modality: string | null
+          notes: string | null
+          scheduled_at: string
+          status: string
+          student_id: string | null
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          duration_minutes?: number
+          id?: string
+          location?: string | null
+          modality?: string | null
+          notes?: string | null
+          scheduled_at: string
+          status?: string
+          student_id?: string | null
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          duration_minutes?: number
+          id?: string
+          location?: string | null
+          modality?: string | null
+          notes?: string | null
+          scheduled_at?: string
+          status?: string
+          student_id?: string | null
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellbeing_appointments_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "wellbeing_students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellbeing_assessment_templates: {
+        Row: {
+          category: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          interpretation: Json | null
+          is_active: boolean
+          items: Json
+          name: string
+          scoring_method: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          interpretation?: Json | null
+          is_active?: boolean
+          items?: Json
+          name: string
+          scoring_method?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          interpretation?: Json | null
+          is_active?: boolean
+          items?: Json
+          name?: string
+          scoring_method?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      wellbeing_assessments: {
+        Row: {
+          applied_by: string | null
+          applied_on: string
+          created_at: string
+          id: string
+          interpretation: string | null
+          notes: string | null
+          responses: Json
+          score: number | null
+          student_id: string
+          template_id: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          applied_by?: string | null
+          applied_on?: string
+          created_at?: string
+          id?: string
+          interpretation?: string | null
+          notes?: string | null
+          responses?: Json
+          score?: number | null
+          student_id: string
+          template_id: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          applied_by?: string | null
+          applied_on?: string
+          created_at?: string
+          id?: string
+          interpretation?: string | null
+          notes?: string | null
+          responses?: Json
+          score?: number | null
+          student_id?: string
+          template_id?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellbeing_assessments_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "wellbeing_students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wellbeing_assessments_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "wellbeing_assessment_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wellbeing_logs: {
         Row: {
           auth_tag: string
