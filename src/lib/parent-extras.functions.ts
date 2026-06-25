@@ -315,12 +315,11 @@ export const listIncomingAppointmentRequests = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data, error } = await supabase
-      .from("appointment_requests")
-      .select("*, student:profiles!appointment_requests_student_id_fkey(id,full_name), parent:profiles!appointment_requests_parent_id_fkey(id,full_name)")
+      .from("appointment_requests").select("*")
       .eq("target_user_id", userId)
       .order("preferred_at", { ascending: true });
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return hydrateApptProfiles(supabase, data ?? []);
   });
 
 const respondSchema = z.object({
