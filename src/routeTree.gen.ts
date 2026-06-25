@@ -37,6 +37,9 @@ import { Route as AdminReportesRouteImport } from './routes/admin_.reportes'
 import { Route as AdminLandingRouteImport } from './routes/admin_.landing'
 import { Route as AdminInquilinosRouteImport } from './routes/admin_.inquilinos'
 import { Route as AdminFinanzasRouteImport } from './routes/admin_.finanzas'
+import { Route as AdminComunicadosRouteImport } from './routes/admin_.comunicados'
+import { Route as AdminCalendarioRouteImport } from './routes/admin_.calendario'
+import { Route as AdminBoletinRouteImport } from './routes/admin_.boletin'
 import { Route as AdminAcademicoRouteImport } from './routes/admin_.academico'
 import { Route as ProfesorClaseClassIdRouteImport } from './routes/profesor.clase.$classId'
 import { Route as EstudianteClaseClassIdRouteImport } from './routes/estudiante.clase.$classId'
@@ -182,6 +185,21 @@ const AdminFinanzasRoute = AdminFinanzasRouteImport.update({
   path: '/admin/finanzas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminComunicadosRoute = AdminComunicadosRouteImport.update({
+  id: '/admin_/comunicados',
+  path: '/admin/comunicados',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCalendarioRoute = AdminCalendarioRouteImport.update({
+  id: '/admin_/calendario',
+  path: '/admin/calendario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminBoletinRoute = AdminBoletinRouteImport.update({
+  id: '/admin_/boletin',
+  path: '/admin/boletin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminAcademicoRoute = AdminAcademicoRouteImport.update({
   id: '/admin_/academico',
   path: '/admin/academico',
@@ -223,6 +241,9 @@ export interface FileRoutesByFullPath {
   '/secretaria': typeof SecretariaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/academico': typeof AdminAcademicoRoute
+  '/admin/boletin': typeof AdminBoletinRoute
+  '/admin/calendario': typeof AdminCalendarioRoute
+  '/admin/comunicados': typeof AdminComunicadosRoute
   '/admin/finanzas': typeof AdminFinanzasRouteWithChildren
   '/admin/inquilinos': typeof AdminInquilinosRoute
   '/admin/landing': typeof AdminLandingRoute
@@ -257,6 +278,9 @@ export interface FileRoutesByTo {
   '/secretaria': typeof SecretariaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/academico': typeof AdminAcademicoRoute
+  '/admin/boletin': typeof AdminBoletinRoute
+  '/admin/calendario': typeof AdminCalendarioRoute
+  '/admin/comunicados': typeof AdminComunicadosRoute
   '/admin/finanzas': typeof AdminFinanzasRouteWithChildren
   '/admin/inquilinos': typeof AdminInquilinosRoute
   '/admin/landing': typeof AdminLandingRoute
@@ -292,6 +316,9 @@ export interface FileRoutesById {
   '/secretaria': typeof SecretariaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin_/academico': typeof AdminAcademicoRoute
+  '/admin_/boletin': typeof AdminBoletinRoute
+  '/admin_/calendario': typeof AdminCalendarioRoute
+  '/admin_/comunicados': typeof AdminComunicadosRoute
   '/admin_/finanzas': typeof AdminFinanzasRouteWithChildren
   '/admin_/inquilinos': typeof AdminInquilinosRoute
   '/admin_/landing': typeof AdminLandingRoute
@@ -328,6 +355,9 @@ export interface FileRouteTypes {
     | '/secretaria'
     | '/sitemap.xml'
     | '/admin/academico'
+    | '/admin/boletin'
+    | '/admin/calendario'
+    | '/admin/comunicados'
     | '/admin/finanzas'
     | '/admin/inquilinos'
     | '/admin/landing'
@@ -362,6 +392,9 @@ export interface FileRouteTypes {
     | '/secretaria'
     | '/sitemap.xml'
     | '/admin/academico'
+    | '/admin/boletin'
+    | '/admin/calendario'
+    | '/admin/comunicados'
     | '/admin/finanzas'
     | '/admin/inquilinos'
     | '/admin/landing'
@@ -396,6 +429,9 @@ export interface FileRouteTypes {
     | '/secretaria'
     | '/sitemap.xml'
     | '/admin_/academico'
+    | '/admin_/boletin'
+    | '/admin_/calendario'
+    | '/admin_/comunicados'
     | '/admin_/finanzas'
     | '/admin_/inquilinos'
     | '/admin_/landing'
@@ -431,6 +467,9 @@ export interface RootRouteChildren {
   SecretariaRoute: typeof SecretariaRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminAcademicoRoute: typeof AdminAcademicoRoute
+  AdminBoletinRoute: typeof AdminBoletinRoute
+  AdminCalendarioRoute: typeof AdminCalendarioRoute
+  AdminComunicadosRoute: typeof AdminComunicadosRoute
   AdminFinanzasRoute: typeof AdminFinanzasRouteWithChildren
   AdminInquilinosRoute: typeof AdminInquilinosRoute
   AdminLandingRoute: typeof AdminLandingRoute
@@ -638,6 +677,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFinanzasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/comunicados': {
+      id: '/admin_/comunicados'
+      path: '/admin/comunicados'
+      fullPath: '/admin/comunicados'
+      preLoaderRoute: typeof AdminComunicadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/calendario': {
+      id: '/admin_/calendario'
+      path: '/admin/calendario'
+      fullPath: '/admin/calendario'
+      preLoaderRoute: typeof AdminCalendarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/boletin': {
+      id: '/admin_/boletin'
+      path: '/admin/boletin'
+      fullPath: '/admin/boletin'
+      preLoaderRoute: typeof AdminBoletinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/academico': {
       id: '/admin_/academico'
       path: '/admin/academico'
@@ -741,6 +801,9 @@ const rootRouteChildren: RootRouteChildren = {
   SecretariaRoute: SecretariaRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminAcademicoRoute: AdminAcademicoRoute,
+  AdminBoletinRoute: AdminBoletinRoute,
+  AdminCalendarioRoute: AdminCalendarioRoute,
+  AdminComunicadosRoute: AdminComunicadosRoute,
   AdminFinanzasRoute: AdminFinanzasRouteWithChildren,
   AdminInquilinosRoute: AdminInquilinosRoute,
   AdminLandingRoute: AdminLandingRoute,

@@ -49,8 +49,8 @@ function BoletinPage() {
         show_observations: !!data.show_observations,
         footer_text: data.footer_text ?? "",
       });
-      setSignatures(Array.isArray(data.signatures) ? data.signatures : []);
-      setBands(Array.isArray(data.grade_bands) ? data.grade_bands : []);
+      setSignatures(Array.isArray(data.signatures) ? (data.signatures as unknown as Signature[]) : []);
+      setBands(Array.isArray(data.grade_bands) ? (data.grade_bands as unknown as Band[]) : []);
     }
   }, [data]);
 
