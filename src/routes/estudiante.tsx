@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
 import { getStudentOverview } from "@/lib/academic.functions";
-import { CalendarClock, GraduationCap, CheckCircle2, BookOpen, CalendarDays, TrendingUp } from "lucide-react";
+import { CalendarClock, GraduationCap, CheckCircle2, BookOpen, CalendarDays, TrendingUp, Bell } from "lucide-react";
 import { ReportCardButton } from "@/components/report-card-button";
 
 export const Route = createFileRoute("/estudiante")({
