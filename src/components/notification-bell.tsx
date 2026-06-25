@@ -34,6 +34,22 @@ export function NotificationBell() {
     refetchInterval: 60000,
   });
 
+  const fnPrefs = useServerFn(getMyNotificationPreferences);
+  const { data: prefs } = useQuery({
+    queryKey: ["notification-prefs"],
+    queryFn: () => fnPrefs(),
+    enabled: !!user,
+  });
+
+  // Ask browser permission once when push is enabled.
+  useEffect(() => {
+    if (!user || !prefs?.push_enabled) return;
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    if (Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+  }, [user, prefs?.push_enabled]);
+
   useEffect(() => {
     if (!user) return;
     const channel = supabase
@@ -41,6 +57,36 @@ export function NotificationBell() {
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
+        (payload) => {
+          qc.invalidateQueries({ queryKey: ["notifications"] });
+          // Browser push notification
+          const n: any = payload.new;
+          const canPush =
+            prefs?.push_enabled !== false &&
+            typeof window !== "undefined" &&
+            "Notification" in window &&
+            Notification.permission === "granted" &&
+            !inQuietHours(prefs?.quiet_hours_start as any, prefs?.quiet_hours_end as any);
+          if (canPush) {
+            try {
+              const notif = new Notification(n.title ?? "Nueva notificación", {
+                body: n.body ?? "",
+                tag: n.id,
+                icon: "/favicon.ico",
+              });
+              if (n.link) {
+                notif.onclick = () => {
+                  window.focus();
+                  window.location.href = n.link;
+                };
+              }
+            } catch {
+              /* noop */
+            }
+          }
+        },
+      )
+      .subscribe();
         () => qc.invalidateQueries({ queryKey: ["notifications"] }),
       )
       .subscribe();
