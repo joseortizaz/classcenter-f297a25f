@@ -237,17 +237,34 @@ const apptReqSchema = z.object({
   alternative_at: z.string().optional().or(z.literal("")),
 });
 
+async function hydrateApptProfiles(supabase: any, rows: any[]) {
+  const ids = new Set<string>();
+  for (const r of rows) {
+    if (r.student_id) ids.add(r.student_id);
+    if (r.target_user_id) ids.add(r.target_user_id);
+    if (r.parent_id) ids.add(r.parent_id);
+  }
+  if (ids.size === 0) return rows;
+  const { data: ps } = await supabase.from("profiles").select("id,full_name").in("id", Array.from(ids));
+  const name = new Map<string, string>((ps ?? []).map((p: any) => [p.id, p.full_name ?? ""]));
+  return rows.map((r) => ({
+    ...r,
+    student_name: name.get(r.student_id) ?? "",
+    target_name: name.get(r.target_user_id) ?? "",
+    parent_name: name.get(r.parent_id) ?? "",
+  }));
+}
+
 export const listAppointmentRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data, error } = await supabase
-      .from("appointment_requests")
-      .select("*, student:profiles!appointment_requests_student_id_fkey(id,full_name), target:profiles!appointment_requests_target_user_id_fkey(id,full_name)")
+      .from("appointment_requests").select("*")
       .eq("parent_id", userId)
       .order("preferred_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return hydrateApptProfiles(supabase, data ?? []);
   });
 
 export const requestAppointment = createServerFn({ method: "POST" })
