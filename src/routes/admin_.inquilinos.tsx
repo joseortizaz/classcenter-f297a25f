@@ -4,9 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 import {
-  listTenants, createTenant, updateTenant, setTenantActive, uploadTenantAsset,
+  listTenants, createTenant, updateTenant, setTenantActive, setTenantArchived, uploadTenantAsset,
 } from "@/lib/superadmin.functions";
-import { ArrowLeft, Building2, Plus, Power, PowerOff, Pencil, X, Users, GraduationCap, Search, Upload, ImageIcon } from "lucide-react";
+import { ArrowLeft, Building2, Plus, Power, PowerOff, Pencil, X, Users, GraduationCap, Search, Upload, ImageIcon, Archive, ArchiveRestore } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin_/inquilinos")({
