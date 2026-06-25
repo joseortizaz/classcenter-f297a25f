@@ -17,14 +17,15 @@ export const Route = createFileRoute("/admin")({
 
 type Tab = "usuarios" | "anuncios" | "contactos";
 
-const ROLES = ["admin", "psychologist", "teacher", "parent", "student"] as const;
+const ROLES = ["admin", "secretary", "psychologist", "teacher", "parent", "student"] as const;
 const roleLabel: Record<string, string> = {
-  super_admin: "Super Admin", admin: "Administrador", psychologist: "Psicólogo/a",
-  teacher: "Profesor/a", parent: "Padre/Madre", student: "Estudiante",
+  super_admin: "Super Admin", admin: "Administrador", secretary: "Secretaría",
+  psychologist: "Psicólogo/a", teacher: "Profesor/a", parent: "Padre/Madre", student: "Estudiante",
 };
 const roleColor: Record<string, string> = {
   super_admin: "bg-rose-100 text-rose-700",
   admin: "bg-primary/10 text-primary",
+  secretary: "bg-indigo-100 text-indigo-700",
   psychologist: "bg-emerald-100 text-emerald-700",
   teacher: "bg-amber-100 text-amber-800",
   parent: "bg-sky-100 text-sky-700",

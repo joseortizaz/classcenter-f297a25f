@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SecretariaRouteImport } from './routes/secretaria'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProfesorRouteImport } from './routes/profesor'
 import { Route as PadreRouteImport } from './routes/padre'
@@ -44,6 +45,11 @@ import { Route as AdminFinanzasInvoiceIdRouteImport } from './routes/admin_.fina
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecretariaRoute = SecretariaRouteImport.update({
+  id: '/secretaria',
+  path: '/secretaria',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -214,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/secretaria': typeof SecretariaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/academico': typeof AdminAcademicoRoute
   '/admin/finanzas': typeof AdminFinanzasRouteWithChildren
@@ -247,6 +254,7 @@ export interface FileRoutesByTo {
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/secretaria': typeof SecretariaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/academico': typeof AdminAcademicoRoute
   '/admin/finanzas': typeof AdminFinanzasRouteWithChildren
@@ -281,6 +289,7 @@ export interface FileRoutesById {
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/secretaria': typeof SecretariaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin_/academico': typeof AdminAcademicoRoute
   '/admin_/finanzas': typeof AdminFinanzasRouteWithChildren
@@ -316,6 +325,7 @@ export interface FileRouteTypes {
     | '/padre'
     | '/profesor'
     | '/reset-password'
+    | '/secretaria'
     | '/sitemap.xml'
     | '/admin/academico'
     | '/admin/finanzas'
@@ -349,6 +359,7 @@ export interface FileRouteTypes {
     | '/padre'
     | '/profesor'
     | '/reset-password'
+    | '/secretaria'
     | '/sitemap.xml'
     | '/admin/academico'
     | '/admin/finanzas'
@@ -382,6 +393,7 @@ export interface FileRouteTypes {
     | '/padre'
     | '/profesor'
     | '/reset-password'
+    | '/secretaria'
     | '/sitemap.xml'
     | '/admin_/academico'
     | '/admin_/finanzas'
@@ -416,6 +428,7 @@ export interface RootRouteChildren {
   PadreRoute: typeof PadreRoute
   ProfesorRoute: typeof ProfesorRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SecretariaRoute: typeof SecretariaRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminAcademicoRoute: typeof AdminAcademicoRoute
   AdminFinanzasRoute: typeof AdminFinanzasRouteWithChildren
@@ -434,6 +447,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/secretaria': {
+      id: '/secretaria'
+      path: '/secretaria'
+      fullPath: '/secretaria'
+      preLoaderRoute: typeof SecretariaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -718,6 +738,7 @@ const rootRouteChildren: RootRouteChildren = {
   PadreRoute: PadreRoute,
   ProfesorRoute: ProfesorRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
+  SecretariaRoute: SecretariaRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminAcademicoRoute: AdminAcademicoRoute,
   AdminFinanzasRoute: AdminFinanzasRouteWithChildren,

@@ -1534,6 +1534,54 @@ export type Database = {
           },
         ]
       }
+      secretary_requests: {
+        Row: {
+          created_at: string
+          details: string | null
+          document_url: string | null
+          id: string
+          processed_at: string | null
+          processed_by: string | null
+          request_type: string
+          requested_by: string
+          resolution_notes: string | null
+          status: string
+          student_id: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          details?: string | null
+          document_url?: string | null
+          id?: string
+          processed_at?: string | null
+          processed_by?: string | null
+          request_type: string
+          requested_by: string
+          resolution_notes?: string | null
+          status?: string
+          student_id: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          document_url?: string | null
+          id?: string
+          processed_at?: string | null
+          processed_by?: string | null
+          request_type?: string
+          requested_by?: string
+          resolution_notes?: string | null
+          status?: string
+          student_id?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       subjects: {
         Row: {
           code: string | null
@@ -2291,6 +2339,7 @@ export type Database = {
         | "teacher"
         | "parent"
         | "student"
+        | "secretary"
       attendance_status: "present" | "absent" | "late" | "excused"
       referral_status: "pending" | "in_progress" | "completed" | "cancelled"
       referral_type: "internal" | "external"
@@ -2431,6 +2480,7 @@ export const Constants = {
         "teacher",
         "parent",
         "student",
+        "secretary",
       ],
       attendance_status: ["present", "absent", "late", "excused"],
       referral_status: ["pending", "in_progress", "completed", "cancelled"],

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const roleEnum = z.enum(["super_admin", "admin", "psychologist", "teacher", "parent", "student"]);
+const roleEnum = z.enum(["super_admin", "admin", "secretary", "psychologist", "teacher", "parent", "student"]);
 
 async function requireAdmin(ctx: { supabase: any; userId: string }) {
   const { data: prof, error } = await ctx.supabase
