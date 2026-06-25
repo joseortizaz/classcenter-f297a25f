@@ -28,7 +28,7 @@ export const listTenants = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: tenants, error } = await supabaseAdmin
       .from("tenants")
-      .select("id,name,slug,tagline,contact_email,contact_phone,address,primary_color,accent_color,logo_url,hero_image_url,is_active,created_at")
+      .select("id,name,slug,tagline,contact_email,contact_phone,address,primary_color,accent_color,logo_url,hero_image_url,is_active,archived_at,created_at")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     const ids = (tenants ?? []).map((t: any) => t.id);
@@ -80,6 +80,20 @@ export const setTenantActive = createServerFn({ method: "POST" })
     await requireSuperAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("tenants").update({ is_active: data.is_active }).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const setTenantArchived = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid(), archived: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireSuperAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const patch: any = data.archived
+      ? { archived_at: new Date().toISOString(), is_active: false }
+      : { archived_at: null };
+    const { error } = await supabaseAdmin.from("tenants").update(patch).eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

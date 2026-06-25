@@ -106,6 +106,7 @@ export const listPublicTenants = createServerFn({ method: "GET" })
       .from("tenants")
       .select("slug,name")
       .eq("is_active", true)
+      .is("archived_at", null)
       .order("name", { ascending: true });
     if (error) throw new Error(error.message);
     return (data ?? []) as Array<{ slug: string; name: string }>;

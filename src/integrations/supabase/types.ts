@@ -1812,6 +1812,7 @@ export type Database = {
         Row: {
           accent_color: string | null
           address: string | null
+          archived_at: string | null
           contact_email: string | null
           contact_phone: string | null
           created_at: string
@@ -1828,6 +1829,7 @@ export type Database = {
         Insert: {
           accent_color?: string | null
           address?: string | null
+          archived_at?: string | null
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string
@@ -1844,6 +1846,7 @@ export type Database = {
         Update: {
           accent_color?: string | null
           address?: string | null
+          archived_at?: string | null
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string

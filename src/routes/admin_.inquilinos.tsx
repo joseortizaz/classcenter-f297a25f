@@ -4,9 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 import {
-  listTenants, createTenant, updateTenant, setTenantActive, uploadTenantAsset,
+  listTenants, createTenant, updateTenant, setTenantActive, setTenantArchived, uploadTenantAsset,
 } from "@/lib/superadmin.functions";
-import { ArrowLeft, Building2, Plus, Power, PowerOff, Pencil, X, Users, GraduationCap, Search, Upload, ImageIcon } from "lucide-react";
+import { ArrowLeft, Building2, Plus, Power, PowerOff, Pencil, X, Users, GraduationCap, Search, Upload, ImageIcon, Archive, ArchiveRestore } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin_/inquilinos")({
@@ -19,9 +19,11 @@ type TenantRow = {
   contact_email: string | null; contact_phone: string | null; address: string | null;
   primary_color: string | null; accent_color: string | null;
   logo_url: string | null; hero_image_url: string | null;
-  is_active: boolean; created_at: string;
+  is_active: boolean; archived_at: string | null; created_at: string;
   _users: number; _classes: number;
 };
+
+type StatusFilter = "all" | "active" | "suspended" | "archived";
 
 const empty = {
   name: "", slug: "", tagline: "", contact_email: "", contact_phone: "", address: "",
@@ -35,6 +37,7 @@ function TenantsPanel() {
   const [editing, setEditing] = useState<TenantRow | null>(null);
   const [creating, setCreating] = useState(false);
   const [q, setQ] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const [isSuper, setIsSuper] = useState<boolean | null>(null);
 
@@ -57,6 +60,7 @@ function TenantsPanel() {
   const fnCreate = useServerFn(createTenant);
   const fnUpdate = useServerFn(updateTenant);
   const fnToggle = useServerFn(setTenantActive);
+  const fnArchive = useServerFn(setTenantArchived);
 
   const { data: tenants = [], isLoading, isError, error } = useQuery({
     queryKey: ["super-tenants"], queryFn: () => fnList(), enabled: !!user && isSuper === true, retry: false,
@@ -77,14 +81,31 @@ function TenantsPanel() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["super-tenants"] }),
     onError: (e: any) => toast.error(e.message ?? "Error"),
   });
+  const archive = useMutation({
+    mutationFn: (v: { id: string; archived: boolean }) => fnArchive({ data: v }),
+    onSuccess: (_d, v) => {
+      qc.invalidateQueries({ queryKey: ["super-tenants"] });
+      toast.success(v.archived ? "Inquilino archivado" : "Inquilino restaurado");
+    },
+    onError: (e: any) => toast.error(e.message ?? "Error"),
+  });
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    if (!term) return tenants as TenantRow[];
-    return (tenants as TenantRow[]).filter((t) =>
+    let list = tenants as TenantRow[];
+    if (statusFilter !== "all") {
+      list = list.filter((t) => {
+        if (statusFilter === "archived") return !!t.archived_at;
+        if (statusFilter === "active") return !t.archived_at && t.is_active;
+        if (statusFilter === "suspended") return !t.archived_at && !t.is_active;
+        return true;
+      });
+    }
+    if (!term) return list;
+    return list.filter((t) =>
       t.name.toLowerCase().includes(term) || t.slug.toLowerCase().includes(term) || (t.contact_email ?? "").toLowerCase().includes(term)
     );
-  }, [tenants, q]);
+  }, [tenants, q, statusFilter]);
 
   if (isError) {
     return (
@@ -145,13 +166,31 @@ function TenantsPanel() {
 
         </div>
 
-        <div className="mb-4 relative max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por nombre, slug o email"
-            className="w-full rounded-md border border-border bg-card pl-9 pr-3 py-2 text-sm"
-          />
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <div className="relative max-w-sm flex-1 min-w-[220px]">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              value={q} onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar por nombre, slug o email"
+              className="w-full rounded-md border border-border bg-card pl-9 pr-3 py-2 text-sm"
+            />
+          </div>
+          <div className="inline-flex rounded-md border border-border bg-card p-0.5 text-xs">
+            {([
+              { k: "all", label: "Todos" },
+              { k: "active", label: "Activos" },
+              { k: "suspended", label: "Suspendidos" },
+              { k: "archived", label: "Archivados" },
+            ] as const).map((opt) => (
+              <button
+                key={opt.k}
+                onClick={() => setStatusFilter(opt.k)}
+                className={`rounded px-3 py-1.5 font-medium transition-colors ${statusFilter === opt.k ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {isLoading ? (
@@ -173,8 +212,10 @@ function TenantsPanel() {
                 {filtered.length === 0 && (
                   <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">Sin resultados.</td></tr>
                 )}
-                {filtered.map((t) => (
-                  <tr key={t.id} className="border-t border-border">
+                {filtered.map((t) => {
+                  const isArchived = !!t.archived_at;
+                  return (
+                  <tr key={t.id} className={`border-t border-border ${isArchived ? "opacity-60" : ""}`}>
                     <td className="px-4 py-3">
                       <div className="font-medium">{t.name}</div>
                       <div className="text-xs text-muted-foreground">/{t.slug}</div>
@@ -186,25 +227,43 @@ function TenantsPanel() {
                     <td className="px-4 py-3 text-center"><span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5 text-muted-foreground" />{t._users}</span></td>
                     <td className="px-4 py-3 text-center"><span className="inline-flex items-center gap-1"><GraduationCap className="h-3.5 w-3.5 text-muted-foreground" />{t._classes}</span></td>
                     <td className="px-4 py-3">
-                      {t.is_active ? (
+                      {isArchived ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700"><Archive className="h-3 w-3" />Archivado</span>
+                      ) : t.is_active ? (
                         <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Activo</span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">Inactivo</span>
+                        <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">Suspendido</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-1">
+                        {!isArchived && (
+                          <button
+                            onClick={() => toggle.mutate({ id: t.id, is_active: !t.is_active })}
+                            title={t.is_active ? "Suspender" : "Reactivar"}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border hover:bg-muted"
+                          >
+                            {t.is_active ? <PowerOff className="h-4 w-4 text-amber-600" /> : <Power className="h-4 w-4 text-emerald-600" />}
+                          </button>
+                        )}
                         <button
-                          onClick={() => toggle.mutate({ id: t.id, is_active: !t.is_active })}
-                          title={t.is_active ? "Desactivar" : "Activar"}
+                          onClick={() => {
+                            const next = !isArchived;
+                            const msg = next
+                              ? `¿Archivar "${t.name}"? Quedará oculto del listado público y suspendido.`
+                              : `¿Restaurar "${t.name}" desde el archivo?`;
+                            if (window.confirm(msg)) archive.mutate({ id: t.id, archived: next });
+                          }}
+                          title={isArchived ? "Restaurar" : "Archivar"}
                           className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border hover:bg-muted"
                         >
-                          {t.is_active ? <PowerOff className="h-4 w-4 text-rose-600" /> : <Power className="h-4 w-4 text-emerald-600" />}
+                          {isArchived ? <ArchiveRestore className="h-4 w-4 text-emerald-600" /> : <Archive className="h-4 w-4 text-slate-600" />}
                         </button>
                         <button
                           onClick={() => setEditing(t)}
                           title="Editar"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border hover:bg-muted"
+                          disabled={isArchived}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
@@ -212,14 +271,15 @@ function TenantsPanel() {
                           to="/admin/landing"
                           search={{ tenantId: t.id }}
                           title="Personalizar landing"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border hover:bg-muted"
+                          className={`inline-flex h-8 w-8 items-center justify-center rounded-md border border-border hover:bg-muted ${isArchived ? "pointer-events-none opacity-40" : ""}`}
                         >
                           <ImageIcon className="h-4 w-4" />
                         </Link>
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
