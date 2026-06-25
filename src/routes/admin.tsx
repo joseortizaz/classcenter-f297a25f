@@ -80,6 +80,9 @@ function AdminPanel() {
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="mb-4 flex flex-wrap justify-end gap-2">
+          <Link to="/admin/reportes" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3.5 py-2 text-sm font-medium hover:bg-muted">
+            <BarChart3 className="h-4 w-4" /> Reportes y datos
+          </Link>
           <Link to="/admin/landing" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3.5 py-2 text-sm font-medium hover:bg-muted">
             <Megaphone className="h-4 w-4" /> Personalizar landing
           </Link>
@@ -87,6 +90,7 @@ function AdminPanel() {
             <Shield className="h-4 w-4" /> Gestionar inquilinos
           </Link>
         </div>
+
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat icon={Users} label="Usuarios" value="—" />
           <Stat icon={Megaphone} label="Anuncios" value={summary?.announcements ?? "—"} />
