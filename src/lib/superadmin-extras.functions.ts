@@ -164,7 +164,7 @@ export const applyLandingTemplate = createServerFn({ method: "POST" })
     if (tpl.primary_color) update.primary_color = tpl.primary_color;
     if (tpl.accent_color) update.accent_color = tpl.accent_color;
     if (Object.keys(update).length) {
-      const { error: uErr } = await supabaseAdmin.from("tenants").update(update).eq("id", data.tenant_id);
+      const { error: uErr } = await supabaseAdmin.from("tenants").update(update as any).eq("id", data.tenant_id);
       if (uErr) throw new Error(uErr.message);
     }
 
