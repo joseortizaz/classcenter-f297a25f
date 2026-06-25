@@ -42,18 +42,24 @@ function ParentHome() {
   const child = kids.find((k: any) => k.id === selected);
   return (
     <>
-      {kids.length > 1 && (
-        <div className="border-b border-border bg-card">
-          <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
-            <Users className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm text-muted-foreground">Hijo/a:</span>
-            <select value={selected ?? ""} onChange={(e) => setSelected(e.target.value)}
-              className="rounded-md border border-border bg-background px-3 py-1.5 text-sm">
-              {kids.map((k: any) => <option key={k.id} value={k.id}>{k.full_name}</option>)}
-            </select>
-          </div>
+      <div className="border-b border-border bg-card">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+          {kids.length > 1 && (
+            <>
+              <Users className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground">Hijo/a:</span>
+              <select value={selected ?? ""} onChange={(e) => setSelected(e.target.value)}
+                className="rounded-md border border-border bg-background px-3 py-1.5 text-sm">
+                {kids.map((k: any) => <option key={k.id} value={k.id}>{k.full_name}</option>)}
+              </select>
+            </>
+          )}
+          <Link to="/padre/gestiones"
+            className="ml-auto inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium hover:bg-muted">
+            <FileSignature className="h-4 w-4" /> Gestiones (autorizaciones, citas, inasistencias)
+          </Link>
         </div>
-      )}
+      </div>
       <StudentDashboard
         data={overview}
         title={child?.full_name ?? "Resumen del estudiante"}
