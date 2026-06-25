@@ -168,14 +168,20 @@ export const applyLandingTemplate = createServerFn({ method: "POST" })
       if (uErr) throw new Error(uErr.message);
     }
 
-    // Upsert into landing layout if table exists
+    // Upsert into landing layout (sections_order + hero_variant from template)
     const layout = (tpl.layout ?? {}) as Record<string, any>;
     if (layout && Object.keys(layout).length) {
-      await supabaseAdmin
-        .from("tenant_landing_layout")
-        .upsert({ tenant_id: data.tenant_id, layout }, { onConflict: "tenant_id" })
-        .then(() => null, () => null);
+      const payload: Record<string, any> = { tenant_id: data.tenant_id };
+      if (Array.isArray(layout.sections)) payload.sections_order = layout.sections;
+      if (typeof layout.hero_style === "string") payload.hero_variant = layout.hero_style;
+      if (Object.keys(payload).length > 1) {
+        await supabaseAdmin
+          .from("tenant_landing_layout")
+          .upsert(payload as any, { onConflict: "tenant_id" })
+          .then(() => null, () => null);
+      }
     }
+
 
     const { data: u } = await supabaseAdmin.auth.admin.getUserById(context.userId);
     await supabaseAdmin.from("audit_logs").insert({
