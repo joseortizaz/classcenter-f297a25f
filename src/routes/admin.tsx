@@ -7,7 +7,7 @@ import {
   listTenantUsers, createTenantUser, assignRole, revokeRole,
   listContentSummary, listContactRequests, createAnnouncement,
 } from "@/lib/admin.functions";
-import { ArrowLeft, Shield, Users, Megaphone, Mail, Plus, X, GraduationCap, BarChart3 } from "lucide-react";
+import { ArrowLeft, Shield, Users, Megaphone, Mail, Plus, X, GraduationCap, BarChart3, CalendarDays, FileText } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin")({
@@ -81,6 +81,15 @@ function AdminPanel() {
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="mb-4 flex flex-wrap justify-end gap-2">
+          <Link to="/admin/calendario" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3.5 py-2 text-sm font-medium hover:bg-muted">
+            <CalendarDays className="h-4 w-4" /> Calendario académico
+          </Link>
+          <Link to="/admin/comunicados" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3.5 py-2 text-sm font-medium hover:bg-muted">
+            <Megaphone className="h-4 w-4" /> Comunicados masivos
+          </Link>
+          <Link to="/admin/boletin" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3.5 py-2 text-sm font-medium hover:bg-muted">
+            <FileText className="h-4 w-4" /> Plantilla de boletín
+          </Link>
           <Link to="/admin/reportes" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3.5 py-2 text-sm font-medium hover:bg-muted">
             <BarChart3 className="h-4 w-4" /> Reportes y datos
           </Link>
