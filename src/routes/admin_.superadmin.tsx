@@ -274,7 +274,7 @@ function TemplatesPanel() {
           initial={editing ?? { name: "", description: "", primary_color: "#0F2A4A", accent_color: "#C9A66B", sections: "hero,offerings,gallery,cta", hero_style: "split", is_active: true }}
           onClose={() => { setEditing(null); setCreating(false); }}
           busy={save.isPending}
-          onSubmit={(d) => save.mutate(editing ? { id: editing.id, ...d } : d)}
+          onSubmit={(d: any) => save.mutate(editing ? { id: editing.id, ...d } : d)}
         />
       )}
 
@@ -284,7 +284,7 @@ function TemplatesPanel() {
           tenants={tenants as any[]}
           onClose={() => setApplyFor(null)}
           busy={apply.isPending}
-          onSubmit={(tenantId) => apply.mutate({ tenant_id: tenantId, template_id: applyFor.tplId })}
+          onSubmit={(tenantId: string) => apply.mutate({ tenant_id: tenantId, template_id: applyFor.tplId })}
         />
       )}
     </div>
@@ -312,7 +312,7 @@ function TemplateDialog({ initial, onClose, onSubmit, busy }: any) {
             primary_color: f.primary_color, accent_color: f.accent_color,
             is_active: f.is_active,
             layout: {
-              sections: f.sections.split(",").map((s) => s.trim()).filter(Boolean),
+              sections: f.sections.split(",").map((s: string) => s.trim()).filter(Boolean),
               hero_style: f.hero_style,
             },
           });
