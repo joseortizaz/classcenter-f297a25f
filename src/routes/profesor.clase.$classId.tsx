@@ -46,17 +46,20 @@ function ClassDetail() {
       subtitle={data ? `${data.class.subjects?.name ?? ""} · ${data.class.grade_level}${data.class.section ? " · " + data.class.section : ""}` : ""}
       back="/profesor"
     >
-      <div className="mb-6 flex gap-2 border-b border-border">
+      <div className="mb-6 flex gap-2 overflow-x-auto border-b border-border">
         {[
           { id: "aula" as const, label: "Aula virtual", icon: BookOpen },
+          { id: "cronograma" as const, label: "Cronograma", icon: CalendarDays },
           { id: "asistencia" as const, label: "Asistencia", icon: CheckCircle2 },
+          { id: "reporte" as const, label: "Reporte asistencia", icon: FileBarChart },
           { id: "tareas" as const, label: "Tareas", icon: ClipboardList },
+          { id: "rubricas" as const, label: "Rúbricas", icon: ListChecks },
           { id: "calificaciones" as const, label: "Calificaciones", icon: GraduationCap },
         ].map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`-mb-px flex items-center gap-2 border-b-2 px-3 py-2 text-sm ${
+            className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm ${
               tab === t.id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -70,8 +73,11 @@ function ClassDetail() {
       ) : (
         <>
           {tab === "aula" && <MaterialsTab classId={classId} canEdit />}
+          {tab === "cronograma" && <ScheduleTab classId={classId} />}
           {tab === "asistencia" && <AttendanceTab classId={classId} students={data.students} />}
+          {tab === "reporte" && <AttendanceReportTab classId={classId} />}
           {tab === "tareas" && <AssignmentsTab classId={classId} />}
+          {tab === "rubricas" && <RubricsTab classId={classId} />}
           {tab === "calificaciones" && <GradesTab classId={classId} students={data.students} />}
         </>
       )}
