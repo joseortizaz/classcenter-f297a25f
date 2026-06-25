@@ -28,6 +28,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BienestarStudentIdRouteImport } from './routes/bienestar.$studentId'
 import { Route as AdminSuperadminRouteImport } from './routes/admin_.superadmin'
+import { Route as AdminReportesRouteImport } from './routes/admin_.reportes'
 import { Route as AdminLandingRouteImport } from './routes/admin_.landing'
 import { Route as AdminInquilinosRouteImport } from './routes/admin_.inquilinos'
 import { Route as AdminFinanzasRouteImport } from './routes/admin_.finanzas'
@@ -131,6 +132,11 @@ const AdminSuperadminRoute = AdminSuperadminRouteImport.update({
   path: '/admin/superadmin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminReportesRoute = AdminReportesRouteImport.update({
+  id: '/admin_/reportes',
+  path: '/admin/reportes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminLandingRoute = AdminLandingRouteImport.update({
   id: '/admin_/landing',
   path: '/admin/landing',
@@ -189,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/admin/finanzas': typeof AdminFinanzasRouteWithChildren
   '/admin/inquilinos': typeof AdminInquilinosRoute
   '/admin/landing': typeof AdminLandingRoute
+  '/admin/reportes': typeof AdminReportesRoute
   '/admin/superadmin': typeof AdminSuperadminRoute
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
@@ -217,6 +224,7 @@ export interface FileRoutesByTo {
   '/admin/finanzas': typeof AdminFinanzasRouteWithChildren
   '/admin/inquilinos': typeof AdminInquilinosRoute
   '/admin/landing': typeof AdminLandingRoute
+  '/admin/reportes': typeof AdminReportesRoute
   '/admin/superadmin': typeof AdminSuperadminRoute
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/admin_/finanzas': typeof AdminFinanzasRouteWithChildren
   '/admin_/inquilinos': typeof AdminInquilinosRoute
   '/admin_/landing': typeof AdminLandingRoute
+  '/admin_/reportes': typeof AdminReportesRoute
   '/admin_/superadmin': typeof AdminSuperadminRoute
   '/bienestar/$studentId': typeof BienestarStudentIdRoute
   '/admin_/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
@@ -276,6 +285,7 @@ export interface FileRouteTypes {
     | '/admin/finanzas'
     | '/admin/inquilinos'
     | '/admin/landing'
+    | '/admin/reportes'
     | '/admin/superadmin'
     | '/bienestar/$studentId'
     | '/admin/finanzas/$invoiceId'
@@ -304,6 +314,7 @@ export interface FileRouteTypes {
     | '/admin/finanzas'
     | '/admin/inquilinos'
     | '/admin/landing'
+    | '/admin/reportes'
     | '/admin/superadmin'
     | '/bienestar/$studentId'
     | '/admin/finanzas/$invoiceId'
@@ -332,6 +343,7 @@ export interface FileRouteTypes {
     | '/admin_/finanzas'
     | '/admin_/inquilinos'
     | '/admin_/landing'
+    | '/admin_/reportes'
     | '/admin_/superadmin'
     | '/bienestar/$studentId'
     | '/admin_/finanzas/$invoiceId'
@@ -361,6 +373,7 @@ export interface RootRouteChildren {
   AdminFinanzasRoute: typeof AdminFinanzasRouteWithChildren
   AdminInquilinosRoute: typeof AdminInquilinosRoute
   AdminLandingRoute: typeof AdminLandingRoute
+  AdminReportesRoute: typeof AdminReportesRoute
   AdminSuperadminRoute: typeof AdminSuperadminRoute
 }
 
@@ -499,6 +512,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSuperadminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/reportes': {
+      id: '/admin_/reportes'
+      path: '/admin/reportes'
+      fullPath: '/admin/reportes'
+      preLoaderRoute: typeof AdminReportesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/landing': {
       id: '/admin_/landing'
       path: '/admin/landing'
@@ -621,6 +641,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminFinanzasRoute: AdminFinanzasRouteWithChildren,
   AdminInquilinosRoute: AdminInquilinosRoute,
   AdminLandingRoute: AdminLandingRoute,
+  AdminReportesRoute: AdminReportesRoute,
   AdminSuperadminRoute: AdminSuperadminRoute,
 }
 export const routeTree = rootRouteImport

@@ -7,7 +7,7 @@ import {
   listTenantUsers, createTenantUser, assignRole, revokeRole,
   listContentSummary, listContactRequests, createAnnouncement,
 } from "@/lib/admin.functions";
-import { ArrowLeft, Shield, Users, Megaphone, Mail, Plus, X, GraduationCap } from "lucide-react";
+import { ArrowLeft, Shield, Users, Megaphone, Mail, Plus, X, GraduationCap, BarChart3 } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin")({
