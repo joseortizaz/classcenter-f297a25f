@@ -82,6 +82,7 @@ function ClassDetail() {
           {tab === "tareas" && <AssignmentsTab classId={classId} />}
           {tab === "rubricas" && <RubricsTab classId={classId} />}
           {tab === "calificaciones" && <GradesTab classId={classId} students={data.students} />}
+          {tab === "comentarios" && <QualitativeCommentsTab classId={classId} />}
         </>
       )}
     </AppShell>
