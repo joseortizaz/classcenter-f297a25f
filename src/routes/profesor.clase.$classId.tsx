@@ -13,10 +13,12 @@ import {
   listSchedule, upsertSchedule, deleteSchedule,
   listRubrics, upsertRubric, deleteRubric,
   attendanceRangeReport, listSubmissions, getSubmissionSignedUrl,
+  listQualitativeComments, upsertQualitativeComment,
 } from "@/lib/teacher-extras.functions";
+import { listPeriods } from "@/lib/academic.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ClipboardList, CheckCircle2, GraduationCap, Plus, BookOpen, Paperclip, Link2, Trash2, Download, CalendarDays, ListChecks, FileBarChart, Inbox } from "lucide-react";
+import { ClipboardList, CheckCircle2, GraduationCap, Plus, BookOpen, Paperclip, Link2, Trash2, Download, CalendarDays, ListChecks, FileBarChart, Inbox, MessageSquareQuote } from "lucide-react";
 import { ReportCardButton } from "@/components/report-card-button";
 
 export const Route = createFileRoute("/profesor/clase/$classId")({
