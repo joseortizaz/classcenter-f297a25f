@@ -67,12 +67,20 @@ function BienestarList() {
               <ShieldCheck className="h-3.5 w-3.5" /> Bitácora cifrada AES-256 · acceso solo del psicólogo
             </p>
           </div>
-          <button
-            onClick={() => setOpen(true)}
-            className="inline-flex items-center gap-2 rounded-md bg-[#3F7D6B] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#346759]"
-          >
-            <Plus className="h-4 w-4" /> Nueva ficha
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/bienestar/gestion"
+              className="inline-flex items-center gap-2 rounded-md border border-emerald-900/15 bg-white px-3.5 py-2 text-sm font-medium text-[#3F7D6B] hover:bg-emerald-50"
+            >
+              Gestión psicológica
+            </Link>
+            <button
+              onClick={() => setOpen(true)}
+              className="inline-flex items-center gap-2 rounded-md bg-[#3F7D6B] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#346759]"
+            >
+              <Plus className="h-4 w-4" /> Nueva ficha
+            </button>
+          </div>
         </div>
 
         {isLoading ? (
