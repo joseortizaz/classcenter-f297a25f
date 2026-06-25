@@ -70,6 +70,9 @@ export function StudentDashboard({ data, title, subtitle, back, studentId }: { d
             <Link to="/estudiante/progreso" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm hover:border-primary">
               <TrendingUp className="h-4 w-4 text-primary" /> Mi progreso
             </Link>
+            <Link to="/estudiante/notificaciones" className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm hover:border-primary">
+              <Bell className="h-4 w-4 text-primary" /> Notificaciones
+            </Link>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <Stat icon={GraduationCap} label="Asignaturas" value={data.classes.length} />
