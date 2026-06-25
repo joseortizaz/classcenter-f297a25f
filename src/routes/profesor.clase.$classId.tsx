@@ -57,6 +57,7 @@ function ClassDetail() {
           { id: "tareas" as const, label: "Tareas", icon: ClipboardList },
           { id: "rubricas" as const, label: "Rúbricas", icon: ListChecks },
           { id: "calificaciones" as const, label: "Calificaciones", icon: GraduationCap },
+          { id: "comentarios" as const, label: "Comentarios (boletín)", icon: MessageSquareQuote },
         ].map((t) => (
           <button
             key={t.id}
