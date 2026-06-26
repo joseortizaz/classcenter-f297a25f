@@ -376,17 +376,32 @@ export const listStudentEnrollments = createServerFn({ method: "GET" })
     await assertStaff(context, tenant_id);
     const [enrolls, links] = await Promise.all([
       context.supabase.from("enrollments")
-        .select("id, class_id, classes(name, grade_level, section)")
+        .select("id, class_id")
         .eq("tenant_id", tenant_id).eq("student_id", data.student_id),
       context.supabase.from("parent_links")
-        .select("id, parent_id, relationship, profiles!parent_links_parent_id_fkey(full_name, phone)")
+        .select("id, parent_id, relationship")
         .eq("tenant_id", tenant_id).eq("student_id", data.student_id),
     ]);
+    const classIds = (enrolls.data ?? []).map((e: any) => e.class_id);
+    const parentIds = (links.data ?? []).map((l: any) => l.parent_id);
+    const [cls, prof] = await Promise.all([
+      classIds.length
+        ? context.supabase.from("classes")
+            .select("id, name, grade_level, section").in("id", classIds)
+        : Promise.resolve({ data: [] as any[] }),
+      parentIds.length
+        ? context.supabase.from("profiles")
+            .select("id, full_name, phone").in("id", parentIds)
+        : Promise.resolve({ data: [] as any[] }),
+    ]);
+    const cById = new Map((cls.data ?? []).map((c: any) => [c.id, c]));
+    const pById = new Map((prof.data ?? []).map((p: any) => [p.id, p]));
     return {
-      enrollments: enrolls.data ?? [],
-      parents: links.data ?? [],
+      enrollments: (enrolls.data ?? []).map((e: any) => ({ ...e, class: cById.get(e.class_id) })),
+      parents: (links.data ?? []).map((l: any) => ({ ...l, profile: pById.get(l.parent_id) })),
     };
   });
+
 
 const createStudentSchema = z.object({
   email: z.string().trim().email().max(255),
