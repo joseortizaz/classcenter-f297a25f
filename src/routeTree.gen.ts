@@ -27,6 +27,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdmisionesRouteImport } from './routes/admisiones'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProfesorReferimientosRouteImport } from './routes/profesor.referimientos'
 import { Route as PadreGestionesRouteImport } from './routes/padre_.gestiones'
 import { Route as EstudianteProgresoRouteImport } from './routes/estudiante.progreso'
 import { Route as EstudianteNotificacionesRouteImport } from './routes/estudiante.notificaciones'
@@ -135,6 +136,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ProfesorReferimientosRoute = ProfesorReferimientosRouteImport.update({
+  id: '/referimientos',
+  path: '/referimientos',
+  getParentRoute: () => ProfesorRoute,
 } as any)
 const PadreGestionesRoute = PadreGestionesRouteImport.update({
   id: '/padre_/gestiones',
@@ -262,6 +268,7 @@ export interface FileRoutesByFullPath {
   '/estudiante/notificaciones': typeof EstudianteNotificacionesRoute
   '/estudiante/progreso': typeof EstudianteProgresoRoute
   '/padre/gestiones': typeof PadreGestionesRoute
+  '/profesor/referimientos': typeof ProfesorReferimientosRoute
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -300,6 +307,7 @@ export interface FileRoutesByTo {
   '/estudiante/notificaciones': typeof EstudianteNotificacionesRoute
   '/estudiante/progreso': typeof EstudianteProgresoRoute
   '/padre/gestiones': typeof PadreGestionesRoute
+  '/profesor/referimientos': typeof ProfesorReferimientosRoute
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -339,6 +347,7 @@ export interface FileRoutesById {
   '/estudiante/notificaciones': typeof EstudianteNotificacionesRoute
   '/estudiante/progreso': typeof EstudianteProgresoRoute
   '/padre_/gestiones': typeof PadreGestionesRoute
+  '/profesor/referimientos': typeof ProfesorReferimientosRoute
   '/admin_/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
@@ -379,6 +388,7 @@ export interface FileRouteTypes {
     | '/estudiante/notificaciones'
     | '/estudiante/progreso'
     | '/padre/gestiones'
+    | '/profesor/referimientos'
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -417,6 +427,7 @@ export interface FileRouteTypes {
     | '/estudiante/notificaciones'
     | '/estudiante/progreso'
     | '/padre/gestiones'
+    | '/profesor/referimientos'
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -455,6 +466,7 @@ export interface FileRouteTypes {
     | '/estudiante/notificaciones'
     | '/estudiante/progreso'
     | '/padre_/gestiones'
+    | '/profesor/referimientos'
     | '/admin_/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
@@ -620,6 +632,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profesor/referimientos': {
+      id: '/profesor/referimientos'
+      path: '/referimientos'
+      fullPath: '/profesor/referimientos'
+      preLoaderRoute: typeof ProfesorReferimientosRouteImport
+      parentRoute: typeof ProfesorRoute
+    }
     '/padre_/gestiones': {
       id: '/padre_/gestiones'
       path: '/padre/gestiones'
@@ -780,10 +799,12 @@ const EstudianteRouteWithChildren = EstudianteRoute._addFileChildren(
 )
 
 interface ProfesorRouteChildren {
+  ProfesorReferimientosRoute: typeof ProfesorReferimientosRoute
   ProfesorClaseClassIdRoute: typeof ProfesorClaseClassIdRoute
 }
 
 const ProfesorRouteChildren: ProfesorRouteChildren = {
+  ProfesorReferimientosRoute: ProfesorReferimientosRoute,
   ProfesorClaseClassIdRoute: ProfesorClaseClassIdRoute,
 }
 

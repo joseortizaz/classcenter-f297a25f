@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
 import { listMyClasses } from "@/lib/academic.functions";
-import { BookOpen, Users } from "lucide-react";
+import { BookOpen, Users, HeartPulse } from "lucide-react";
 
 export const Route = createFileRoute("/profesor")({
   head: () => ({ meta: [{ title: "Profesor — Class Center" }] }),
