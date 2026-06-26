@@ -9,10 +9,12 @@ import {
   listDirectory, listAnnouncements, createAnnouncement, deleteAnnouncement,
   listEvents, upsertEvent, deleteEvent,
   generateCertificate, listStudents,
+  listClassesForEnrollment, listParentsForLink, listStudentEnrollments,
+  createStudent, createParent, enrollStudent, unenrollStudent, linkParent, unlinkParent,
 } from "@/lib/secretary.functions";
 import {
   ArrowLeft, ClipboardList, FileText, Megaphone, Calendar, Users,
-  Plus, X, Check, Printer, Trash2, Download, GraduationCap,
+  Plus, X, Check, Printer, Trash2, Download, GraduationCap, UserPlus, Link2,
 } from "lucide-react";
 import { toast } from "sonner";
 
