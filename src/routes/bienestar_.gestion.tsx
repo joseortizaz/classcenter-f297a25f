@@ -57,10 +57,6 @@ function PsychPanel() {
           <TabBtn active={tab === "templates"} onClick={() => setTab("templates")} icon={<ClipboardList className="h-4 w-4" />}>
             Plantillas de evaluación
           </TabBtn>
-        <div className="mb-6 flex flex-wrap gap-2 border-b border-emerald-900/10">
-          <TabBtn active={tab === "templates"} onClick={() => setTab("templates")} icon={<ClipboardList className="h-4 w-4" />}>
-            Plantillas de evaluación
-          </TabBtn>
           <TabBtn active={tab === "referrals"} onClick={() => setTab("referrals")} icon={<Inbox className="h-4 w-4" />}>
             Referimientos docentes
           </TabBtn>
