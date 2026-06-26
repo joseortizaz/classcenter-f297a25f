@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 import {
   ArrowLeft, HeartPulse, ShieldCheck, ClipboardList, BarChart3, Calendar,
-  Plus, Trash2, Edit3, X,
+  Plus, Trash2, Edit3, X, Inbox,
 } from "lucide-react";
 import {
   listTemplates, upsertTemplate, deleteTemplate,
@@ -14,6 +14,9 @@ import {
   listAppointments, upsertAppointment, deleteAppointment,
   listStudentsLite,
 } from "@/lib/psychologist-extras.functions";
+import {
+  listTenantTeacherReferrals, respondTeacherReferral,
+} from "@/lib/teacher-referrals.functions";
 
 export const Route = createFileRoute("/bienestar_/gestion")({
   head: () => ({ meta: [{ title: "Gestión psicológica — Class Center" }] }),
