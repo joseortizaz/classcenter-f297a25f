@@ -23,6 +23,14 @@ function TeacherHome() {
 
   return (
     <AppShell title="Mis clases" subtitle="Gestiona asistencia, tareas y calificaciones de cada sección.">
+      <div className="mb-5 flex flex-wrap gap-2">
+        <Link
+          to="/profesor/referimientos"
+          className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3.5 py-2 text-sm font-medium hover:border-primary/40"
+        >
+          <HeartPulse className="h-4 w-4 text-[#3F7D6B]" /> Referir alumno al psicólogo
+        </Link>
+      </div>
       {isLoading ? (
         <div className="text-muted-foreground">Cargando…</div>
       ) : classes.length === 0 ? (
