@@ -338,3 +338,235 @@ export const listStudents = createServerFn({ method: "GET" })
       .from("profiles").select("id, full_name").in("id", ids).order("full_name");
     return data ?? [];
   });
+
+// ============== Matrícula / Inscripciones ==============
+export const listClassesForEnrollment = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { tenant_id } = await tenantOf(context);
+    await assertStaff(context, tenant_id);
+    const { data, error } = await context.supabase
+      .from("classes")
+      .select("id, name, grade_level, section, subject_id, period_id")
+      .eq("tenant_id", tenant_id)
+      .order("grade_level").order("section").order("name");
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+export const listParentsForLink = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { tenant_id } = await tenantOf(context);
+    await assertStaff(context, tenant_id);
+    const { data: roleRows } = await context.supabase
+      .from("user_roles").select("user_id").eq("tenant_id", tenant_id).eq("role", "parent");
+    const ids = Array.from(new Set((roleRows ?? []).map((r: any) => r.user_id)));
+    if (!ids.length) return [];
+    const { data } = await context.supabase
+      .from("profiles").select("id, full_name, phone").in("id", ids).order("full_name");
+    return data ?? [];
+  });
+
+export const listStudentEnrollments = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ student_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { tenant_id } = await tenantOf(context);
+    await assertStaff(context, tenant_id);
+    const [enrolls, links] = await Promise.all([
+      context.supabase.from("enrollments")
+        .select("id, class_id")
+        .eq("tenant_id", tenant_id).eq("student_id", data.student_id),
+      context.supabase.from("parent_links")
+        .select("id, parent_id, relationship")
+        .eq("tenant_id", tenant_id).eq("student_id", data.student_id),
+    ]);
+    const classIds = (enrolls.data ?? []).map((e: any) => e.class_id);
+    const parentIds = (links.data ?? []).map((l: any) => l.parent_id);
+    const [cls, prof] = await Promise.all([
+      classIds.length
+        ? context.supabase.from("classes")
+            .select("id, name, grade_level, section").in("id", classIds)
+        : Promise.resolve({ data: [] as any[] }),
+      parentIds.length
+        ? context.supabase.from("profiles")
+            .select("id, full_name, phone").in("id", parentIds)
+        : Promise.resolve({ data: [] as any[] }),
+    ]);
+    const cById = new Map((cls.data ?? []).map((c: any) => [c.id, c]));
+    const pById = new Map((prof.data ?? []).map((p: any) => [p.id, p]));
+    return {
+      enrollments: (enrolls.data ?? []).map((e: any) => ({ ...e, class: cById.get(e.class_id) })),
+      parents: (links.data ?? []).map((l: any) => ({ ...l, profile: pById.get(l.parent_id) })),
+    };
+  });
+
+
+const createStudentSchema = z.object({
+  email: z.string().trim().email().max(255),
+  full_name: z.string().trim().min(1).max(150),
+  password: z.string().min(8).max(128).optional().or(z.literal("")),
+  phone: z.string().trim().max(40).optional().or(z.literal("")),
+  class_ids: z.array(z.string().uuid()).max(20).default([]),
+  parent_id: z.string().uuid().optional().or(z.literal("")),
+  parent_relationship: z.string().trim().max(40).optional().or(z.literal("")),
+});
+
+export const createStudent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => createStudentSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { tenant_id } = await tenantOf(context);
+    await assertStaff(context, tenant_id);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const email = data.email.toLowerCase();
+    // Check existing
+    const { data: existing } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    let uid = (existing?.users ?? []).find((u) => (u.email ?? "").toLowerCase() === email)?.id;
+    let generatedPassword: string | null = null;
+    let created = false;
+
+    if (!uid) {
+      const password = data.password && data.password.length >= 8
+        ? data.password
+        : `Cc-${Math.random().toString(36).slice(2, 10)}!`;
+      if (!data.password) generatedPassword = password;
+      const res = await supabaseAdmin.auth.admin.createUser({
+        email, password, email_confirm: true,
+        user_metadata: { full_name: data.full_name },
+      });
+      if (res.error) throw new Error(res.error.message);
+      uid = res.data.user!.id;
+      created = true;
+    }
+
+    const { error: pErr } = await supabaseAdmin.from("profiles").upsert({
+      id: uid!, tenant_id, full_name: data.full_name, phone: data.phone || null,
+    });
+    if (pErr) throw new Error(pErr.message);
+
+    const { error: rErr } = await supabaseAdmin.from("user_roles").upsert(
+      { user_id: uid!, tenant_id, role: "student" },
+      { onConflict: "user_id,tenant_id,role" },
+    );
+    if (rErr) throw new Error(rErr.message);
+
+    if (data.class_ids.length) {
+      const rows = data.class_ids.map((cid) => ({ tenant_id, class_id: cid, student_id: uid! }));
+      await supabaseAdmin.from("enrollments").upsert(rows, { onConflict: "class_id,student_id" });
+    }
+
+    if (data.parent_id) {
+      await supabaseAdmin.from("parent_links").upsert(
+        { tenant_id, parent_id: data.parent_id, student_id: uid!, relationship: data.parent_relationship || null },
+        { onConflict: "parent_id,student_id" },
+      );
+    }
+
+    return { ok: true, student_id: uid, created, generated_password: generatedPassword };
+  });
+
+export const enrollStudent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    student_id: z.string().uuid(),
+    class_id: z.string().uuid(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { tenant_id } = await tenantOf(context);
+    await assertStaff(context, tenant_id);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("enrollments").upsert(
+      { tenant_id, class_id: data.class_id, student_id: data.student_id },
+      { onConflict: "class_id,student_id" },
+    );
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const unenrollStudent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ enrollment_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { tenant_id } = await tenantOf(context);
+    await assertStaff(context, tenant_id);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("enrollments")
+      .delete().eq("id", data.enrollment_id).eq("tenant_id", tenant_id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const linkParent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    student_id: z.string().uuid(),
+    parent_id: z.string().uuid(),
+    relationship: z.string().trim().max(40).optional().or(z.literal("")),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { tenant_id } = await tenantOf(context);
+    await assertStaff(context, tenant_id);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("parent_links").upsert(
+      { tenant_id, parent_id: data.parent_id, student_id: data.student_id, relationship: data.relationship || null },
+      { onConflict: "parent_id,student_id" },
+    );
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const unlinkParent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ link_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { tenant_id } = await tenantOf(context);
+    await assertStaff(context, tenant_id);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("parent_links")
+      .delete().eq("id", data.link_id).eq("tenant_id", tenant_id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const createParent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    email: z.string().trim().email().max(255),
+    full_name: z.string().trim().min(1).max(150),
+    phone: z.string().trim().max(40).optional().or(z.literal("")),
+    password: z.string().min(8).max(128).optional().or(z.literal("")),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { tenant_id } = await tenantOf(context);
+    await assertStaff(context, tenant_id);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const email = data.email.toLowerCase();
+    const { data: existing } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    let uid = (existing?.users ?? []).find((u) => (u.email ?? "").toLowerCase() === email)?.id;
+    let generatedPassword: string | null = null;
+    let created = false;
+    if (!uid) {
+      const password = data.password && data.password.length >= 8
+        ? data.password
+        : `Cc-${Math.random().toString(36).slice(2, 10)}!`;
+      if (!data.password) generatedPassword = password;
+      const res = await supabaseAdmin.auth.admin.createUser({
+        email, password, email_confirm: true,
+        user_metadata: { full_name: data.full_name },
+      });
+      if (res.error) throw new Error(res.error.message);
+      uid = res.data.user!.id;
+      created = true;
+    }
+    await supabaseAdmin.from("profiles").upsert({
+      id: uid!, tenant_id, full_name: data.full_name, phone: data.phone || null,
+    });
+    await supabaseAdmin.from("user_roles").upsert(
+      { user_id: uid!, tenant_id, role: "parent" },
+      { onConflict: "user_id,tenant_id,role" },
+    );
+    return { ok: true, parent_id: uid, created, generated_password: generatedPassword };
+  });
