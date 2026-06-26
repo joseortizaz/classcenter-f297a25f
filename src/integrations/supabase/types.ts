@@ -1789,6 +1789,81 @@ export type Database = {
           },
         ]
       }
+      teacher_referrals: {
+        Row: {
+          actions_taken: string | null
+          class_id: string | null
+          created_at: string
+          created_by: string
+          grade_level: string | null
+          id: string
+          psychologist_notes: string | null
+          reason: Database["public"]["Enums"]["teacher_referral_reason"]
+          reason_description: string
+          results_obtained: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          section: string | null
+          status: Database["public"]["Enums"]["teacher_referral_status"]
+          student_id: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          actions_taken?: string | null
+          class_id?: string | null
+          created_at?: string
+          created_by: string
+          grade_level?: string | null
+          id?: string
+          psychologist_notes?: string | null
+          reason: Database["public"]["Enums"]["teacher_referral_reason"]
+          reason_description: string
+          results_obtained?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          section?: string | null
+          status?: Database["public"]["Enums"]["teacher_referral_status"]
+          student_id: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          actions_taken?: string | null
+          class_id?: string | null
+          created_at?: string
+          created_by?: string
+          grade_level?: string | null
+          id?: string
+          psychologist_notes?: string | null
+          reason?: Database["public"]["Enums"]["teacher_referral_reason"]
+          reason_description?: string
+          results_obtained?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          section?: string | null
+          status?: Database["public"]["Enums"]["teacher_referral_status"]
+          student_id?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_referrals_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teacher_referrals_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_events: {
         Row: {
           category: string | null
@@ -2517,6 +2592,12 @@ export type Database = {
       referral_type: "internal" | "external"
       risk_level: "green" | "yellow" | "red"
       school_level: "preescolar" | "primaria" | "secundaria" | "extracurricular"
+      teacher_referral_reason:
+        | "comportamiento_agresivo"
+        | "desatencion"
+        | "dificultades_aprendizaje"
+        | "otro"
+      teacher_referral_status: "pending" | "in_review" | "closed"
       urgency_level: "info" | "importante" | "urgente"
     }
     CompositeTypes: {
@@ -2659,6 +2740,13 @@ export const Constants = {
       referral_type: ["internal", "external"],
       risk_level: ["green", "yellow", "red"],
       school_level: ["preescolar", "primaria", "secundaria", "extracurricular"],
+      teacher_referral_reason: [
+        "comportamiento_agresivo",
+        "desatencion",
+        "dificultades_aprendizaje",
+        "otro",
+      ],
+      teacher_referral_status: ["pending", "in_review", "closed"],
       urgency_level: ["info", "importante", "urgente"],
     },
   },
