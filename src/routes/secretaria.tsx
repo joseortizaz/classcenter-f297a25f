@@ -594,6 +594,314 @@ function EventosTab() {
   );
 }
 
+// ============================ MATRÍCULA ============================
+function MatriculaTab() {
+  const qc = useQueryClient();
+  const fnStudents = useServerFn(listStudents);
+  const fnClasses = useServerFn(listClassesForEnrollment);
+  const fnParents = useServerFn(listParentsForLink);
+  const fnDetail = useServerFn(listStudentEnrollments);
+  const fnCreateStudent = useServerFn(createStudent);
+  const fnCreateParent = useServerFn(createParent);
+  const fnEnroll = useServerFn(enrollStudent);
+  const fnUnenroll = useServerFn(unenrollStudent);
+  const fnLinkParent = useServerFn(linkParent);
+  const fnUnlinkParent = useServerFn(unlinkParent);
+
+  const [selected, setSelected] = useState<string>("");
+  const [openStudent, setOpenStudent] = useState(false);
+  const [openParent, setOpenParent] = useState(false);
+  const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
+
+  const { data: students, refetch: refetchStudents } = useQuery({
+    queryKey: ["sec-students"], queryFn: () => fnStudents(),
+  });
+  const { data: classes } = useQuery({ queryKey: ["sec-classes"], queryFn: () => fnClasses() });
+  const { data: parents, refetch: refetchParents } = useQuery({
+    queryKey: ["sec-parents"], queryFn: () => fnParents(),
+  });
+  const { data: detail } = useQuery({
+    queryKey: ["sec-student-detail", selected],
+    queryFn: () => fnDetail({ data: { student_id: selected } }),
+    enabled: !!selected,
+  });
+
+  const createStudentM = useMutation({
+    mutationFn: (v: any) => fnCreateStudent({ data: v }),
+    onSuccess: (r: any) => {
+      toast.success(r.created ? "Estudiante creado" : "Estudiante existente actualizado");
+      if (r.generated_password) {
+        toast.info(`Contraseña generada: ${r.generated_password}`, { duration: 15000 });
+      }
+      setOpenStudent(false); setSelectedClasses([]);
+      qc.invalidateQueries({ queryKey: ["sec-students"] });
+      qc.invalidateQueries({ queryKey: ["sec-dir"] });
+      setSelected(r.student_id);
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const createParentM = useMutation({
+    mutationFn: (v: any) => fnCreateParent({ data: v }),
+    onSuccess: (r: any) => {
+      toast.success(r.created ? "Padre creado" : "Padre existente actualizado");
+      if (r.generated_password) {
+        toast.info(`Contraseña generada: ${r.generated_password}`, { duration: 15000 });
+      }
+      setOpenParent(false);
+      refetchParents();
+      qc.invalidateQueries({ queryKey: ["sec-dir"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const enrollM = useMutation({
+    mutationFn: (v: any) => fnEnroll({ data: v }),
+    onSuccess: () => { toast.success("Inscripción agregada"); qc.invalidateQueries({ queryKey: ["sec-student-detail", selected] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const unenrollM = useMutation({
+    mutationFn: (v: any) => fnUnenroll({ data: v }),
+    onSuccess: () => { toast.success("Inscripción eliminada"); qc.invalidateQueries({ queryKey: ["sec-student-detail", selected] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const linkM = useMutation({
+    mutationFn: (v: any) => fnLinkParent({ data: v }),
+    onSuccess: () => { toast.success("Padre vinculado"); qc.invalidateQueries({ queryKey: ["sec-student-detail", selected] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const unlinkM = useMutation({
+    mutationFn: (v: any) => fnUnlinkParent({ data: v }),
+    onSuccess: () => { toast.success("Vínculo eliminado"); qc.invalidateQueries({ queryKey: ["sec-student-detail", selected] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const toggleClassSel = (id: string) => setSelectedClasses((prev) =>
+    prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
+      <div className="space-y-4">
+        <div className="rounded-lg border border-border bg-card p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="font-medium">Estudiantes</h3>
+            <button onClick={() => setOpenStudent(true)} className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground hover:bg-primary/90">
+              <Plus className="h-3.5 w-3.5" /> Nuevo
+            </button>
+          </div>
+          <div className="max-h-[420px] overflow-y-auto rounded-md border border-border">
+            {(students ?? []).length === 0 ? (
+              <p className="p-4 text-xs text-muted-foreground">Aún no hay estudiantes.</p>
+            ) : (
+              <ul className="divide-y divide-border text-sm">
+                {(students ?? []).map((s: any) => (
+                  <li key={s.id}>
+                    <button
+                      onClick={() => setSelected(s.id)}
+                      className={`block w-full px-3 py-2 text-left hover:bg-muted ${selected === s.id ? "bg-muted font-medium" : ""}`}>
+                      {s.full_name ?? "—"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-border bg-card p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="font-medium">Padres / tutores</h3>
+            <button onClick={() => setOpenParent(true)} className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs hover:bg-muted">
+              <Plus className="h-3.5 w-3.5" /> Nuevo
+            </button>
+          </div>
+          <p className="text-xs text-muted-foreground">{(parents ?? []).length} registrados</p>
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-border bg-card p-5">
+        {!selected ? (
+          <EmptyState label="Selecciona un estudiante" hint="O crea uno nuevo para registrar inscripciones y vínculos familiares." />
+        ) : (
+          <div className="space-y-6">
+            <div>
+              <h3 className="font-display text-lg">
+                {(students ?? []).find((s: any) => s.id === selected)?.full_name ?? "—"}
+              </h3>
+              <p className="text-xs text-muted-foreground">Ficha de matrícula</p>
+            </div>
+
+            {/* Inscripciones */}
+            <section>
+              <h4 className="mb-2 text-sm font-medium">Inscripciones (cursos / secciones)</h4>
+              {(detail?.enrollments ?? []).length === 0 ? (
+                <p className="text-xs text-muted-foreground">Sin inscripciones aún.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {detail!.enrollments.map((e: any) => (
+                    <li key={e.id} className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm">
+                      <div>
+                        <div className="font-medium">{e.class?.name ?? "—"}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {e.class?.grade_level}{e.class?.section ? ` · Sección ${e.class.section}` : ""}
+                        </div>
+                      </div>
+                      <button onClick={() => { if (confirm("¿Quitar de esta clase?")) unenrollM.mutate({ enrollment_id: e.id }); }}
+                        className="text-muted-foreground hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-3 flex gap-2">
+                <select
+                  className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v) { enrollM.mutate({ student_id: selected, class_id: v }); e.target.value = ""; }
+                  }}
+                  defaultValue="">
+                  <option value="">+ Inscribir en clase…</option>
+                  {(classes ?? []).map((c: any) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} {c.grade_level ? `· ${c.grade_level}` : ""}{c.section ? ` ${c.section}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </section>
+
+            {/* Padres */}
+            <section>
+              <h4 className="mb-2 text-sm font-medium">Padres / tutores vinculados</h4>
+              {(detail?.parents ?? []).length === 0 ? (
+                <p className="text-xs text-muted-foreground">Sin vínculos aún.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {detail!.parents.map((p: any) => (
+                    <li key={p.id} className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm">
+                      <div>
+                        <div className="font-medium">{p.profile?.full_name ?? "—"}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {p.relationship ?? "Tutor"}{p.profile?.phone ? ` · ${p.profile.phone}` : ""}
+                        </div>
+                      </div>
+                      <button onClick={() => { if (confirm("¿Eliminar vínculo?")) unlinkM.mutate({ link_id: p.id }); }}
+                        className="text-muted-foreground hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <form
+                className="mt-3 grid grid-cols-[1fr_140px_auto] gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const fd = new FormData(e.currentTarget);
+                  const parent_id = String(fd.get("parent_id") || "");
+                  if (!parent_id) { toast.error("Selecciona un padre"); return; }
+                  linkM.mutate({
+                    student_id: selected,
+                    parent_id,
+                    relationship: String(fd.get("relationship") || ""),
+                  });
+                  (e.currentTarget as HTMLFormElement).reset();
+                }}>
+                <select name="parent_id" required className="rounded-md border border-input bg-background px-3 py-2 text-sm" defaultValue="">
+                  <option value="">+ Vincular padre…</option>
+                  {(parents ?? []).map((p: any) => (
+                    <option key={p.id} value={p.id}>{p.full_name}{p.phone ? ` · ${p.phone}` : ""}</option>
+                  ))}
+                </select>
+                <input name="relationship" placeholder="Parentesco (Padre, Madre…)" className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                <button className="inline-flex items-center gap-1 rounded-md bg-foreground px-3 py-2 text-xs text-background hover:opacity-90">
+                  <Link2 className="h-3.5 w-3.5" /> Vincular
+                </button>
+              </form>
+            </section>
+          </div>
+        )}
+      </div>
+
+      {/* Modal: nuevo estudiante */}
+      {openStudent && (
+        <Modal title="Registrar nuevo estudiante" onClose={() => { setOpenStudent(false); setSelectedClasses([]); }}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const fd = new FormData(e.currentTarget);
+              createStudentM.mutate({
+                email: String(fd.get("email")),
+                full_name: String(fd.get("full_name")),
+                password: String(fd.get("password") || ""),
+                phone: String(fd.get("phone") || ""),
+                class_ids: selectedClasses,
+                parent_id: String(fd.get("parent_id") || ""),
+                parent_relationship: String(fd.get("parent_relationship") || ""),
+              });
+            }} className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Nombre completo *"><input name="full_name" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
+              <Field label="Teléfono"><input name="phone" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Email *"><input type="email" name="email" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
+              <Field label="Contraseña (opcional)"><input name="password" minLength={8} placeholder="Se genera si vacía" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
+            </div>
+            <Field label="Inscribir en clases (cursos / secciones)">
+              <div className="max-h-40 overflow-y-auto rounded-md border border-input p-2">
+                {(classes ?? []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No hay clases creadas aún.</p>
+                ) : (classes ?? []).map((c: any) => (
+                  <label key={c.id} className="flex items-center gap-2 py-1 text-sm">
+                    <input type="checkbox" checked={selectedClasses.includes(c.id)} onChange={() => toggleClassSel(c.id)} />
+                    <span>{c.name}{c.grade_level ? ` · ${c.grade_level}` : ""}{c.section ? ` ${c.section}` : ""}</span>
+                  </label>
+                ))}
+              </div>
+            </Field>
+            <div className="grid grid-cols-[1fr_140px] gap-3">
+              <Field label="Vincular padre (opcional)">
+                <select name="parent_id" defaultValue="" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                  <option value="">—</option>
+                  {(parents ?? []).map((p: any) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
+                </select>
+              </Field>
+              <Field label="Parentesco"><input name="parent_relationship" placeholder="Padre, Madre…" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
+            </div>
+            <button disabled={createStudentM.isPending} className="w-full rounded-md bg-primary py-2 text-sm text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
+              {createStudentM.isPending ? "Creando…" : "Crear estudiante"}
+            </button>
+          </form>
+        </Modal>
+      )}
+
+      {/* Modal: nuevo padre */}
+      {openParent && (
+        <Modal title="Registrar nuevo padre / tutor" onClose={() => setOpenParent(false)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const fd = new FormData(e.currentTarget);
+              createParentM.mutate({
+                email: String(fd.get("email")),
+                full_name: String(fd.get("full_name")),
+                phone: String(fd.get("phone") || ""),
+                password: String(fd.get("password") || ""),
+              });
+            }} className="space-y-3">
+            <Field label="Nombre completo *"><input name="full_name" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Email *"><input type="email" name="email" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
+              <Field label="Teléfono"><input name="phone" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
+            </div>
+            <Field label="Contraseña (opcional)"><input name="password" minLength={8} placeholder="Se genera si vacía" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>
+            <button disabled={createParentM.isPending} className="w-full rounded-md bg-primary py-2 text-sm text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
+              {createParentM.isPending ? "Creando…" : "Crear padre"}
+            </button>
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
 // ============================ helpers ============================
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
