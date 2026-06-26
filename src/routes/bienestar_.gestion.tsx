@@ -581,3 +581,108 @@ function Select({ label, value, onChange, options, className }: SelectProps) {
     </div>
   );
 }
+
+// ====================== TEACHER REFERRALS ======================
+const REFERRAL_REASON_LABEL: Record<string, string> = {
+  comportamiento_agresivo: "Comportamiento agresivo",
+  desatencion: "Desatención",
+  dificultades_aprendizaje: "Dificultades en el aprendizaje",
+  otro: "Otro",
+};
+
+function ReferralsPanel() {
+  const qc = useQueryClient();
+  const listFn = useServerFn(listTenantTeacherReferrals);
+  const respondFn = useServerFn(respondTeacherReferral);
+  const { data = [], isLoading } = useQuery({ queryKey: ["tenant-teacher-referrals"], queryFn: () => listFn() });
+
+  const [filter, setFilter] = useState<"all" | "pending" | "in_review" | "closed">("all");
+  const filtered = useMemo(
+    () => (filter === "all" ? (data as any[]) : (data as any[]).filter((r) => r.status === filter)),
+    [data, filter],
+  );
+
+  const respondMut = useMutation({
+    mutationFn: (d: any) => respondFn({ data: d }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["tenant-teacher-referrals"] }); toast.success("Referimiento actualizado"); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  return (
+    <section>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-display text-2xl">Referimientos de docentes</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Casos enviados por profesores para acompañamiento psicológico.</p>
+        </div>
+        <div className="flex gap-1 rounded-md border border-emerald-900/10 bg-white p-1 text-xs">
+          {(["all", "pending", "in_review", "closed"] as const).map((s) => (
+            <button key={s} onClick={() => setFilter(s)}
+              className={`rounded px-2.5 py-1 ${filter === s ? "bg-[#3F7D6B] text-white" : "text-muted-foreground hover:bg-muted"}`}>
+              {s === "all" ? "Todos" : s === "pending" ? "Pendientes" : s === "in_review" ? "En revisión" : "Cerrados"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {isLoading ? <div className="text-sm text-muted-foreground">Cargando…</div> : filtered.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-emerald-900/15 bg-white p-10 text-center text-sm text-muted-foreground">
+          Sin referimientos para este filtro.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((r: any) => (
+            <ReferralCard key={r.id} r={r} onSave={(d) => respondMut.mutate({ ...d, id: r.id })} saving={respondMut.isPending} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ReferralCard({ r, onSave, saving }: { r: any; onSave: (d: { status: string; psychologist_notes: string }) => void; saving: boolean }) {
+  const [status, setStatus] = useState(r.status);
+  const [notes, setNotes] = useState(r.psychologist_notes ?? "");
+  return (
+    <article className="rounded-lg border border-emerald-900/10 bg-white p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <div className="font-medium">{r.student_name}</div>
+          <div className="text-xs text-muted-foreground">
+            {(r.grade_level || "—")}{r.section ? ` · Sección ${r.section}` : ""} · Referido por {r.teacher_name} · {new Date(r.created_at).toLocaleString()}
+          </div>
+        </div>
+        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">
+          {REFERRAL_REASON_LABEL[r.reason] ?? r.reason}
+        </span>
+      </div>
+      <p className="mt-2 text-sm">{r.reason_description}</p>
+      {(r.actions_taken || r.results_obtained) && (
+        <div className="mt-2 grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
+          {r.actions_taken && <div><strong className="text-foreground">Acciones implementadas:</strong> {r.actions_taken}</div>}
+          {r.results_obtained && <div><strong className="text-foreground">Resultados obtenidos:</strong> {r.results_obtained}</div>}
+        </div>
+      )}
+      <div className="mt-3 grid gap-2 sm:grid-cols-[auto_1fr_auto] sm:items-end">
+        <div>
+          <label className="block text-xs font-medium text-muted-foreground">Estado</label>
+          <select value={status} onChange={(e) => setStatus(e.target.value)}
+            className="mt-1 rounded-md border border-input bg-background px-3 py-2 text-sm">
+            <option value="pending">Pendiente</option>
+            <option value="in_review">En revisión</option>
+            <option value="closed">Cerrado</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-muted-foreground">Notas / respuesta al docente</label>
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2}
+            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+        </div>
+        <button disabled={saving} onClick={() => onSave({ status, psychologist_notes: notes })}
+          className="rounded-md bg-[#3F7D6B] px-4 py-2 text-sm font-medium text-white hover:bg-[#346759] disabled:opacity-60">
+          {saving ? "Guardando…" : "Guardar"}
+        </button>
+      </div>
+    </article>
+  );
+}
