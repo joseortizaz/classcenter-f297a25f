@@ -50,6 +50,7 @@ function SecretariaPanel() {
 
   const tabs: { id: Tab; label: string; icon: any }[] = [
     { id: "tramites", label: "Trámites", icon: ClipboardList },
+    { id: "matricula", label: "Matrícula", icon: UserPlus },
     { id: "constancias", label: "Constancias", icon: FileText },
     { id: "directorio", label: "Directorio", icon: Users },
     { id: "anuncios", label: "Anuncios", icon: Megaphone },
