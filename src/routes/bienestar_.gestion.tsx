@@ -23,7 +23,7 @@ export const Route = createFileRoute("/bienestar_/gestion")({
   component: PsychPanel,
 });
 
-type Tab = "templates" | "report" | "agenda";
+type Tab = "templates" | "report" | "agenda" | "referrals";
 
 function PsychPanel() {
   const { user, loading } = useAuth();
