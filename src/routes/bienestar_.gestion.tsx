@@ -57,6 +57,13 @@ function PsychPanel() {
           <TabBtn active={tab === "templates"} onClick={() => setTab("templates")} icon={<ClipboardList className="h-4 w-4" />}>
             Plantillas de evaluación
           </TabBtn>
+        <div className="mb-6 flex flex-wrap gap-2 border-b border-emerald-900/10">
+          <TabBtn active={tab === "templates"} onClick={() => setTab("templates")} icon={<ClipboardList className="h-4 w-4" />}>
+            Plantillas de evaluación
+          </TabBtn>
+          <TabBtn active={tab === "referrals"} onClick={() => setTab("referrals")} icon={<Inbox className="h-4 w-4" />}>
+            Referimientos docentes
+          </TabBtn>
           <TabBtn active={tab === "report"} onClick={() => setTab("report")} icon={<BarChart3 className="h-4 w-4" />}>
             Reporte anónimo
           </TabBtn>
@@ -66,6 +73,7 @@ function PsychPanel() {
         </div>
 
         {tab === "templates" && <TemplatesPanel />}
+        {tab === "referrals" && <ReferralsPanel />}
         {tab === "report" && <ReportPanel />}
         {tab === "agenda" && <AgendaPanel />}
       </main>
