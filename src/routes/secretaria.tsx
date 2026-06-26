@@ -23,7 +23,7 @@ export const Route = createFileRoute("/secretaria")({
   component: SecretariaPanel,
 });
 
-type Tab = "tramites" | "constancias" | "directorio" | "anuncios" | "eventos";
+type Tab = "tramites" | "matricula" | "constancias" | "directorio" | "anuncios" | "eventos";
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "Pendiente", in_progress: "En proceso",
