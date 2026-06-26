@@ -91,6 +91,7 @@ function SecretariaPanel() {
 
         <div className="mt-6">
           {tab === "tramites" && <TramitesTab />}
+          {tab === "matricula" && <MatriculaTab />}
           {tab === "constancias" && <ConstanciasTab />}
           {tab === "directorio" && <DirectorioTab />}
           {tab === "anuncios" && <AnunciosTab />}
