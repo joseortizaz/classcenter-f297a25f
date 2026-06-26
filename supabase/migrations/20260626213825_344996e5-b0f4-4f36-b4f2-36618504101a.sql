@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.trg_notify_teacher_referral() FROM PUBLIC, anon, authenticated;
