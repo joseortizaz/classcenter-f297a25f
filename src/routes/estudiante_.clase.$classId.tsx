@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
 import { getStudentOverview, getClassDetail, listAssignments } from "@/lib/academic.functions";
 import { listSchedule, listRubrics, getMySubmission, submitAssignment, getSubmissionSignedUrl } from "@/lib/teacher-extras.functions";
-import { MaterialsTab } from "./profesor.clase.$classId";
+import { MaterialsTab } from "./profesor_.clase.$classId";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { GraduationCap, CheckCircle2, BookOpen, CalendarDays, ListChecks, ClipboardList, Paperclip, Download, Link2 } from "lucide-react";
