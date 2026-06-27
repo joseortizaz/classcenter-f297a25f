@@ -250,7 +250,7 @@ function GalleryPanel({ data, tenantId }: { data: any; tenantId?: string }) {
 
       <aside className="space-y-3 rounded-lg border border-border bg-card p-5">
         <h4 className="font-display text-base">{form.id ? "Editar imagen" : "Añadir imagen"}</h4>
-        <Field label="URL de la imagen *" value={form.image_url} onChange={(v) => setForm({ ...form, image_url: v })} placeholder="https://…" />
+        <ImageUpload label="Imagen *" value={form.image_url} onChange={(v) => setForm({ ...form, image_url: v })} tenantId={tenantId} kind="gallery" />
         <Field label="Título" value={form.title} onChange={(v) => setForm({ ...form, title: v })} />
         <Field label="Descripción" value={form.caption} onChange={(v) => setForm({ ...form, caption: v })} textarea />
         <Field label="Orden" value={String(form.sort_order)} onChange={(v) => setForm({ ...form, sort_order: Number(v) || 0 })} type="number" />
