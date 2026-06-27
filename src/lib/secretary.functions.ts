@@ -564,10 +564,25 @@ export const createParent = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const email = data.email.toLowerCase();
     const { data: existing } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    let uid = (existing?.users ?? []).find((u) => (u.email ?? "").toLowerCase() === email)?.id;
+    const existingUser = (existing?.users ?? []).find((u) => (u.email ?? "").toLowerCase() === email);
+    let uid: string;
     let generatedPassword: string | null = null;
     let created = false;
-    if (!uid) {
+    if (existingUser) {
+      uid = existingUser.id;
+      const { data: roles } = await supabaseAdmin
+        .from("user_roles").select("role").eq("user_id", uid).eq("tenant_id", tenant_id);
+      const roleList = (roles ?? []).map((r: any) => r.role);
+      if (roleList.length && !roleList.includes("parent")) {
+        throw new Error(
+          `Ese correo ya está registrado en este colegio con el rol "${roleList.join(", ")}". ` +
+          `Usa un correo distinto para el padre / tutor.`,
+        );
+      }
+      if (roleList.includes("parent")) {
+        throw new Error("Ya existe un padre / tutor con ese correo en este colegio.");
+      }
+    } else {
       const password = data.password && data.password.length >= 8
         ? data.password
         : `Cc-${Math.random().toString(36).slice(2, 10)}!`;
@@ -581,11 +596,12 @@ export const createParent = createServerFn({ method: "POST" })
       created = true;
     }
     await supabaseAdmin.from("profiles").upsert({
-      id: uid!, tenant_id, full_name: data.full_name, phone: data.phone || null,
+      id: uid, tenant_id, full_name: data.full_name, phone: data.phone || null,
     });
     await supabaseAdmin.from("user_roles").upsert(
-      { user_id: uid!, tenant_id, role: "parent" },
+      { user_id: uid, tenant_id, role: "parent" },
       { onConflict: "user_id,tenant_id,role" },
     );
     return { ok: true, parent_id: uid, created, generated_password: generatedPassword };
   });
+
