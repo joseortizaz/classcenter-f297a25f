@@ -33,6 +33,36 @@ async function requireLandingAdmin(
 
 const tenantScope = z.object({ tenantId: z.string().uuid().optional() });
 
+// ============ UPLOAD IMAGE ============
+const uploadSchema = z.object({
+  tenantId: z.string().uuid().optional(),
+  filename: z.string().min(1).max(200),
+  contentType: z.string().min(1).max(100),
+  dataBase64: z.string().min(1).max(8_000_000), // ~6MB binary
+  kind: z.enum(["gallery", "testimonial", "hero"]).default("gallery"),
+});
+
+export const uploadLandingImage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => uploadSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const tenantId = await requireLandingAdmin(context, data.tenantId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const safe = data.filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
+    const path = `landing/${tenantId}/${data.kind}/${Date.now()}_${safe}`;
+    const bytes = Uint8Array.from(atob(data.dataBase64), (c) => c.charCodeAt(0));
+    const { error: upErr } = await supabaseAdmin.storage
+      .from("tenant-assets")
+      .upload(path, bytes, { contentType: data.contentType, upsert: false });
+    if (upErr) throw new Error(upErr.message);
+    // 10-year signed URL so it works on the public landing.
+    const { data: signed, error: sErr } = await supabaseAdmin.storage
+      .from("tenant-assets")
+      .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+    if (sErr || !signed?.signedUrl) throw new Error(sErr?.message ?? "No se pudo firmar URL");
+    return { url: signed.signedUrl, path };
+  });
+
 // ============ LIST ============
 export const listLandingData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

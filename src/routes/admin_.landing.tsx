@@ -14,6 +14,7 @@ import {
   DEFAULT_SECTIONS_ORDER, DEFAULT_SECTIONS_VISIBLE, type LayoutSectionKey,
 } from "@/lib/tenant-context";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2, Save } from "lucide-react";
+import { ImageUpload } from "@/components/landing/image-upload";
 import { toast } from "sonner";
 
 type Search = { tenantId?: string };
@@ -249,7 +250,7 @@ function GalleryPanel({ data, tenantId }: { data: any; tenantId?: string }) {
 
       <aside className="space-y-3 rounded-lg border border-border bg-card p-5">
         <h4 className="font-display text-base">{form.id ? "Editar imagen" : "Añadir imagen"}</h4>
-        <Field label="URL de la imagen *" value={form.image_url} onChange={(v) => setForm({ ...form, image_url: v })} placeholder="https://…" />
+        <ImageUpload label="Imagen *" value={form.image_url} onChange={(v) => setForm({ ...form, image_url: v })} tenantId={tenantId} kind="gallery" />
         <Field label="Título" value={form.title} onChange={(v) => setForm({ ...form, title: v })} />
         <Field label="Descripción" value={form.caption} onChange={(v) => setForm({ ...form, caption: v })} textarea />
         <Field label="Orden" value={String(form.sort_order)} onChange={(v) => setForm({ ...form, sort_order: Number(v) || 0 })} type="number" />
@@ -264,7 +265,7 @@ function GalleryPanel({ data, tenantId }: { data: any; tenantId?: string }) {
           </button>
           {form.id && <button onClick={() => setForm(blank)} className="rounded-md border border-border px-3 py-2 text-sm">Cancelar</button>}
         </div>
-        <p className="text-xs text-muted-foreground">Pega la URL de cualquier imagen pública (Unsplash, Imgur, etc.).</p>
+        <p className="text-xs text-muted-foreground">Sube una imagen (máx. 6 MB) o pega una URL pública.</p>
       </aside>
     </div>
   );
@@ -402,7 +403,7 @@ function TestimonialsPanel({ data, tenantId }: { data: any; tenantId?: string })
         <Field label="Autor *" value={form.author_name} onChange={(v) => setForm({ ...form, author_name: v })} />
         <Field label="Rol" value={form.author_role} onChange={(v) => setForm({ ...form, author_role: v })} placeholder="Madre de familia, Egresado…" />
         <Field label="Cita *" value={form.quote} onChange={(v) => setForm({ ...form, quote: v })} textarea />
-        <Field label="URL del avatar" value={form.avatar_url} onChange={(v) => setForm({ ...form, avatar_url: v })} />
+        <ImageUpload label="Avatar" value={form.avatar_url} onChange={(v) => setForm({ ...form, avatar_url: v })} tenantId={tenantId} kind="testimonial" />
         <Field label="Orden" value={String(form.sort_order)} onChange={(v) => setForm({ ...form, sort_order: Number(v) || 0 })} type="number" />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={form.is_published} onChange={(e) => setForm({ ...form, is_published: e.target.checked })} />
