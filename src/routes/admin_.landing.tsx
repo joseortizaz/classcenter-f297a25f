@@ -14,6 +14,7 @@ import {
   DEFAULT_SECTIONS_ORDER, DEFAULT_SECTIONS_VISIBLE, type LayoutSectionKey,
 } from "@/lib/tenant-context";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2, Save } from "lucide-react";
+import { ImageUpload } from "@/components/landing/image-upload";
 import { toast } from "sonner";
 
 type Search = { tenantId?: string };
