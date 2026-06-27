@@ -403,7 +403,7 @@ function TestimonialsPanel({ data, tenantId }: { data: any; tenantId?: string })
         <Field label="Autor *" value={form.author_name} onChange={(v) => setForm({ ...form, author_name: v })} />
         <Field label="Rol" value={form.author_role} onChange={(v) => setForm({ ...form, author_role: v })} placeholder="Madre de familia, Egresado…" />
         <Field label="Cita *" value={form.quote} onChange={(v) => setForm({ ...form, quote: v })} textarea />
-        <Field label="URL del avatar" value={form.avatar_url} onChange={(v) => setForm({ ...form, avatar_url: v })} />
+        <ImageUpload label="Avatar" value={form.avatar_url} onChange={(v) => setForm({ ...form, avatar_url: v })} tenantId={tenantId} kind="testimonial" />
         <Field label="Orden" value={String(form.sort_order)} onChange={(v) => setForm({ ...form, sort_order: Number(v) || 0 })} type="number" />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={form.is_published} onChange={(e) => setForm({ ...form, is_published: e.target.checked })} />
