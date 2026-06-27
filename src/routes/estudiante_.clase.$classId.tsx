@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { GraduationCap, CheckCircle2, BookOpen, CalendarDays, ListChecks, ClipboardList, Paperclip, Download, Link2 } from "lucide-react";
 
-export const Route = createFileRoute("/estudiante/clase/$classId")({
+export const Route = createFileRoute("/estudiante_/clase/$classId")({
   head: () => ({ meta: [{ title: "Mi clase — Class Center" }] }),
   component: StudentClassDetail,
 });
