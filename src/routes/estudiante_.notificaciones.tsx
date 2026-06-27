@@ -11,7 +11,7 @@ import {
 import { Bell, Mail, Moon, AlertCircle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/estudiante/notificaciones")({
+export const Route = createFileRoute("/estudiante_/notificaciones")({
   head: () => ({ meta: [{ title: "Notificaciones — Class Center" }] }),
   component: NotificationsPrefs,
 });

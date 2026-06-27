@@ -12,7 +12,7 @@ import {
   listMyClassesWithRoster,
 } from "@/lib/teacher-referrals.functions";
 
-export const Route = createFileRoute("/profesor/referimientos")({
+export const Route = createFileRoute("/profesor_/referimientos")({
   head: () => ({ meta: [{ title: "Referimientos al psicólogo — Class Center" }] }),
   component: TeacherReferralsPage,
 });

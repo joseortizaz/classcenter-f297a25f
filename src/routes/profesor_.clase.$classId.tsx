@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import { ClipboardList, CheckCircle2, GraduationCap, Plus, BookOpen, Paperclip, Link2, Trash2, Download, CalendarDays, ListChecks, FileBarChart, Inbox, MessageSquareQuote } from "lucide-react";
 import { ReportCardButton } from "@/components/report-card-button";
 
-export const Route = createFileRoute("/profesor/clase/$classId")({
+export const Route = createFileRoute("/profesor_/clase/$classId")({
   head: () => ({ meta: [{ title: "Clase — Class Center" }] }),
   component: ClassDetail,
 });
