@@ -79,10 +79,17 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 function slugFromHost(host: string): string {
-  const parts = host.split(".");
-  if (host === "localhost" || host.endsWith(".lovable.app") || host.endsWith(".lovable.dev") || parts.length < 3) {
+  if (
+    host === "localhost" ||
+    host.endsWith(".lovable.app") ||
+    host.endsWith(".lovable.dev") ||
+    host === "classcenterdr.com" ||
+    host === "www.classcenterdr.com"
+  ) {
     return "demo";
   }
+  const parts = host.split(".");
+  // Ej: c-e-a-c.classcenterdr.com -> parts[0] es "c-e-a-c"
   return parts[0];
 }
 
