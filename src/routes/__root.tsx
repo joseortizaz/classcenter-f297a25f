@@ -79,21 +79,27 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 function slugFromHost(host: string): string {
+  const normalizedHost = host.split(":")[0].toLowerCase();
   if (
-    host === "localhost" ||
-    host.endsWith(".lovable.app") ||
-    host.endsWith(".lovable.dev") ||
-    host === "classcenterdr.com" ||
-    host === "www.classcenterdr.com"
+    normalizedHost === "localhost" ||
+    normalizedHost.endsWith(".lovable.app") ||
+    normalizedHost.endsWith(".lovable.dev") ||
+    normalizedHost === "classcenterdr.com" ||
+    normalizedHost === "www.classcenterdr.com"
   ) {
     return "demo";
   }
-  const parts = host.split(".");
-  // Ej: c-e-a-c.classcenterdr.com -> parts[0] es "c-e-a-c"
-  return parts[0];
+
+  const mainDomain = ".classcenterdr.com";
+  if (normalizedHost.endsWith(mainDomain)) {
+    const subdomain = normalizedHost.slice(0, -mainDomain.length).replace(/^www\./, "");
+    return subdomain.split(".")[0] || "demo";
+  }
+
+  return normalizedHost.split(".")[0] || "demo";
 }
 
-function getTenantSlug(search?: Record<string, unknown>): string {
+function getTenantSlug(search?: Record<string, unknown>): string | undefined {
   // 1. ?tenant=<slug> in URL (works in SSR via search arg, and in browser)
   const fromSearch = search?.tenant;
   if (typeof fromSearch === "string" && fromSearch.trim()) {
@@ -103,14 +109,16 @@ function getTenantSlug(search?: Record<string, unknown>): string {
     }
     return slug;
   }
-  if (typeof window === "undefined") return "demo";
-  // 2. Persisted preview override
+  if (typeof window === "undefined") return undefined;
+  // 2. Real subdomain should always win over preview overrides
+  const hostSlug = slugFromHost(window.location.hostname);
+  if (hostSlug !== "demo") return hostSlug;
+  // 3. Persisted preview override
   try {
     const stored = localStorage.getItem("preview_tenant");
     if (stored) return stored;
   } catch {}
-  // 3. Subdomain
-  return slugFromHost(window.location.hostname);
+  return hostSlug;
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -161,7 +169,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   loader: async ({ context, deps }) => {
     const slug = getTenantSlug({ tenant: deps.tenant });
     const bundle = await context.queryClient.ensureQueryData({
-      queryKey: ["tenant", slug],
+      queryKey: ["tenant", slug ?? "request-host"],
       queryFn: () => getTenantBundle({ data: { slug } }),
       staleTime: 60_000,
     });

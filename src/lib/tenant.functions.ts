@@ -13,14 +13,49 @@ function publicClient() {
 
 const slugSchema = z.object({ slug: z.string().min(1).max(60) });
 
+function slugFromHost(host?: string | null): string {
+  const normalizedHost = (host ?? "").split(":")[0].toLowerCase();
+  if (
+    !normalizedHost ||
+    normalizedHost === "localhost" ||
+    normalizedHost.endsWith(".lovable.app") ||
+    normalizedHost.endsWith(".lovable.dev") ||
+    normalizedHost === "classcenterdr.com" ||
+    normalizedHost === "www.classcenterdr.com"
+  ) {
+    return "demo";
+  }
+
+  const mainDomain = ".classcenterdr.com";
+  if (normalizedHost.endsWith(mainDomain)) {
+    const subdomain = normalizedHost.slice(0, -mainDomain.length).replace(/^www\./, "");
+    return subdomain.split(".")[0] || "demo";
+  }
+
+  return normalizedHost.split(".")[0] || "demo";
+}
+
+async function getRequestTenantSlug(explicitSlug?: string): Promise<string> {
+  const requestedSlug = explicitSlug?.trim();
+  if (requestedSlug) return requestedSlug;
+
+  try {
+    const { getRequestHost } = await import("@tanstack/react-start/server");
+    return slugFromHost(getRequestHost({ xForwardedHost: true }));
+  } catch {
+    return "demo";
+  }
+}
+
 export const getTenantBundle = createServerFn({ method: "GET" })
-  .inputValidator((d) => slugSchema.parse(d))
+  .inputValidator((d) => slugSchema.partial().parse(d))
   .handler(async ({ data }) => {
     const supabase = publicClient();
+    const slug = await getRequestTenantSlug(data.slug);
     const { data: tenant, error } = await supabase
       .from("tenants")
       .select("*")
-      .eq("slug", data.slug)
+      .eq("slug", slug)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!tenant) return { tenant: null };
