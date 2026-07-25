@@ -92,6 +92,7 @@ const invoiceCreateSchema = z.object({
   due_date: z.string().min(1),
   currency: z.string().trim().min(3).max(3).default("DOP"),
   notes: z.string().trim().max(500).optional().nullable(),
+  ncf_type: z.string().trim().min(2).max(4).optional().nullable(),
   items: z.array(itemSchema).min(1),
 });
 
@@ -110,6 +111,30 @@ export const createInvoice = createServerFn({ method: "POST" })
       .eq("tenant_id", tenantId).like("number", `INV-${ym}-%`);
     const number = `INV-${ym}-${String((count ?? 0) + 1).padStart(4, "0")}`;
 
+    // NCF issuance (optional per tenant)
+    let ncf: string | null = null;
+    let ncf_type: string | null = null;
+    let ncf_sequence_id: string | null = null;
+    const { data: tenant } = await context.supabase
+      .from("tenants").select("ncf_enabled").eq("id", tenantId).maybeSingle();
+    if (tenant?.ncf_enabled) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      let chosenType = data.ncf_type;
+      if (!chosenType) {
+        const { data: seqs } = await supabaseAdmin
+          .from("ncf_sequences").select("ncf_type").eq("tenant_id", tenantId).eq("is_active", true);
+        if (!seqs || seqs.length === 0) throw new Error("No hay secuencia NCF activa. Configúrela en Finanzas → Fiscal.");
+        chosenType = (seqs.find((s: any) => s.ncf_type === "B02") ?? seqs[0]).ncf_type;
+      }
+      const { data: ncfRow, error: ncfErr } = await supabaseAdmin
+        .rpc("next_ncf", { _tenant: tenantId, _type: chosenType });
+      if (ncfErr) throw new Error(ncfErr.message);
+      const row = Array.isArray(ncfRow) ? ncfRow[0] : ncfRow;
+      ncf = row.ncf;
+      ncf_type = row.ncf_type;
+      ncf_sequence_id = row.sequence_id;
+    }
+
     const { data: inv, error } = await context.supabase
       .from("invoices").insert({
         tenant_id: tenantId,
@@ -124,6 +149,9 @@ export const createInvoice = createServerFn({ method: "POST" })
         paid_amount: 0,
         status: "pending",
         notes: data.notes ?? null,
+        ncf,
+        ncf_type,
+        ncf_sequence_id,
       }).select("id").single();
     if (error) throw new Error(error.message);
 
@@ -138,8 +166,16 @@ export const createInvoice = createServerFn({ method: "POST" })
     }));
     const { error: e2 } = await context.supabase.from("invoice_items").insert(itemsPayload);
     if (e2) throw new Error(e2.message);
-    return { id: inv.id, number };
+
+    // Enqueue email (fire and forget)
+    try {
+      const { enqueueInvoiceEmail } = await import("@/lib/email/triggers.server");
+      await enqueueInvoiceEmail(inv.id);
+    } catch (e) { console.error("enqueueInvoiceEmail failed", e); }
+
+    return { id: inv.id, number, ncf };
   });
+
 
 export const listInvoices = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
