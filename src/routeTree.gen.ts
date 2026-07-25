@@ -46,7 +46,6 @@ import { Route as ProfesorReferimientosRouteImport } from './routes/profesor_.re
 import { Route as AdminFinanzasInvoiceIdRouteImport } from './routes/admin_.finanzas.$invoiceId'
 import { Route as EstudianteClaseClassIdRouteImport } from './routes/estudiante_.clase.$classId'
 import { Route as ProfesorClaseClassIdRouteImport } from './routes/profesor_.clase.$classId'
-import { Route as ApiPublicEmailProcessRouteImport } from './routes/api/public/email/process'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 
 const IndexRoute = IndexRouteImport.update({
@@ -235,11 +234,6 @@ const ProfesorClaseClassIdRoute = ProfesorClaseClassIdRouteImport.update({
   path: '/profesor/clase/$classId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicEmailProcessRoute = ApiPublicEmailProcessRouteImport.update({
-  id: '/api/public/email/process',
-  path: '/api/public/email/process',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LovableEmailQueueProcessRoute =
   LovableEmailQueueProcessRouteImport.update({
     id: '/lovable/email/queue/process',
@@ -285,7 +279,6 @@ export interface FileRoutesByFullPath {
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
-  '/api/public/email/process': typeof ApiPublicEmailProcessRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRoutesByTo {
@@ -326,7 +319,6 @@ export interface FileRoutesByTo {
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
-  '/api/public/email/process': typeof ApiPublicEmailProcessRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRoutesById {
@@ -368,7 +360,6 @@ export interface FileRoutesById {
   '/admin_/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante_/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor_/clase/$classId': typeof ProfesorClaseClassIdRoute
-  '/api/public/email/process': typeof ApiPublicEmailProcessRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRouteTypes {
@@ -411,7 +402,6 @@ export interface FileRouteTypes {
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
-    | '/api/public/email/process'
     | '/lovable/email/queue/process'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -452,7 +442,6 @@ export interface FileRouteTypes {
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
-    | '/api/public/email/process'
     | '/lovable/email/queue/process'
   id:
     | '__root__'
@@ -493,7 +482,6 @@ export interface FileRouteTypes {
     | '/admin_/finanzas/$invoiceId'
     | '/estudiante_/clase/$classId'
     | '/profesor_/clase/$classId'
-    | '/api/public/email/process'
     | '/lovable/email/queue/process'
   fileRoutesById: FileRoutesById
 }
@@ -533,7 +521,6 @@ export interface RootRouteChildren {
   ProfesorReferimientosRoute: typeof ProfesorReferimientosRoute
   EstudianteClaseClassIdRoute: typeof EstudianteClaseClassIdRoute
   ProfesorClaseClassIdRoute: typeof ProfesorClaseClassIdRoute
-  ApiPublicEmailProcessRoute: typeof ApiPublicEmailProcessRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
 }
 
@@ -798,13 +785,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfesorClaseClassIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/email/process': {
-      id: '/api/public/email/process'
-      path: '/api/public/email/process'
-      fullPath: '/api/public/email/process'
-      preLoaderRoute: typeof ApiPublicEmailProcessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/lovable/email/queue/process': {
       id: '/lovable/email/queue/process'
       path: '/lovable/email/queue/process'
@@ -875,7 +855,6 @@ const rootRouteChildren: RootRouteChildren = {
   ProfesorReferimientosRoute: ProfesorReferimientosRoute,
   EstudianteClaseClassIdRoute: EstudianteClaseClassIdRoute,
   ProfesorClaseClassIdRoute: ProfesorClaseClassIdRoute,
-  ApiPublicEmailProcessRoute: ApiPublicEmailProcessRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
 }
 export const routeTree = rootRouteImport
