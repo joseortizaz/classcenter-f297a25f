@@ -17,13 +17,16 @@ import {
 import {
   listTenantTeacherReferrals, respondTeacherReferral,
 } from "@/lib/teacher-referrals.functions";
+import {
+  listReports, getReport, updateReportStatus, postStaffMessage,
+} from "@/lib/wellbeing-reports.functions";
 
 export const Route = createFileRoute("/bienestar_/gestion")({
   head: () => ({ meta: [{ title: "Gestión psicológica — Class Center" }] }),
   component: PsychPanel,
 });
 
-type Tab = "templates" | "report" | "agenda" | "referrals";
+type Tab = "templates" | "report" | "agenda" | "referrals" | "inbox";
 
 function PsychPanel() {
   const { user, loading } = useAuth();
