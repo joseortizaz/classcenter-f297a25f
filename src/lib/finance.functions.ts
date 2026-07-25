@@ -217,8 +217,11 @@ export const getInvoice = createServerFn({ method: "POST" })
       .from("payments").select("*").eq("invoice_id", data.id).order("paid_at", { ascending: false });
     const { data: prof } = await context.supabase
       .from("profiles").select("full_name").eq("id", inv.student_id).maybeSingle();
-    return { ...inv, student_name: prof?.full_name ?? "—", items: items ?? [], payments: payments ?? [] };
+    const { data: tenant } = await context.supabase
+      .from("tenants").select("name, fiscal_name, rnc, ncf_enabled, address, contact_phone, contact_email, logo_url").eq("id", inv.tenant_id).maybeSingle();
+    return { ...inv, student_name: prof?.full_name ?? "—", items: items ?? [], payments: payments ?? [], tenant };
   });
+
 
 export const cancelInvoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
