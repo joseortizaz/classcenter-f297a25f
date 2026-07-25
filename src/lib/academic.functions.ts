@@ -300,8 +300,27 @@ export const setGrade = createServerFn({ method: "POST" })
       graded_by: context.userId,
     }, { onConflict: "assignment_id,student_id" });
     if (error) throw new Error(error.message);
+
+    try {
+      const { data: a } = await context.supabase
+        .from("assignments").select("title, max_score, class_id").eq("id", data.assignment_id).maybeSingle();
+      let subject_name = "";
+      if (a?.class_id) {
+        const { data: c } = await context.supabase
+          .from("classes").select("subjects(name)").eq("id", a.class_id).maybeSingle();
+        subject_name = (c as any)?.subjects?.name ?? "";
+      }
+      const { enqueueGradeEmail } = await import("@/lib/email/triggers.server");
+      await enqueueGradeEmail({
+        tenantId, studentId: data.student_id, assignmentId: data.assignment_id,
+        subjectName: subject_name, assignmentTitle: a?.title ?? "",
+        score: data.score, maxScore: Number(a?.max_score ?? 100),
+      });
+    } catch (e) { console.error("enqueueGradeEmail failed", e); }
+
     return { ok: true };
   });
+
 
 // ============ Attendance ============
 export const listAttendance = createServerFn({ method: "POST" })
