@@ -470,17 +470,27 @@ export const sendMessage = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const tenantId = await getTenantId(context);
     const threadId = data.thread_id ?? crypto.randomUUID();
-    const { error } = await context.supabase.from("messages").insert({
+    const { data: inserted, error } = await context.supabase.from("messages").insert({
       tenant_id: tenantId,
       thread_id: threadId,
       sender_id: context.userId,
       recipient_id: data.recipient_id,
       subject: data.subject || null,
       body: data.body,
-    });
+    }).select("id").single();
     if (error) throw new Error(error.message);
+
+    try {
+      const { enqueueMessageEmail } = await import("@/lib/email/triggers.server");
+      await enqueueMessageEmail({
+        messageId: inserted.id, tenantId, recipientId: data.recipient_id,
+        senderId: context.userId, subject: data.subject || null,
+      });
+    } catch (e) { console.error("enqueueMessageEmail failed", e); }
+
     return { ok: true, thread_id: threadId };
   });
+
 
 export const listDirectory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
