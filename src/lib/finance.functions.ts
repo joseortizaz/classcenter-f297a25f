@@ -277,8 +277,15 @@ export const recordPayment = createServerFn({ method: "POST" })
     const { error: eu } = await context.supabase.from("invoices")
       .update({ paid_amount: newPaid, status: newStatus }).eq("id", data.invoice_id);
     if (eu) throw new Error(eu.message);
+
+    try {
+      const { enqueuePaymentEmail } = await import("@/lib/email/triggers.server");
+      await enqueuePaymentEmail(data.invoice_id, data.amount);
+    } catch (e) { console.error("enqueuePaymentEmail failed", e); }
+
     return { ok: true };
   });
+
 
 // ============ Reports ============
 export const getFinanceSummary = createServerFn({ method: "GET" })
