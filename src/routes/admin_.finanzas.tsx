@@ -8,7 +8,11 @@ import {
   listFeeConcepts, upsertFeeConcept, deleteFeeConcept,
   listStudents, listInvoices, createInvoice, getFinanceSummary,
 } from "@/lib/finance.functions";
-import { Plus, Trash2, Receipt, Wallet, TrendingDown, CalendarClock, FileText } from "lucide-react";
+import {
+  getTenantFiscalConfig, updateTenantFiscalConfig,
+  listNcfSequences, upsertNcfSequence, deactivateNcfSequence,
+} from "@/lib/ncf.functions";
+import { Plus, Trash2, Receipt, Wallet, TrendingDown, CalendarClock, FileText, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin_/finanzas")({
@@ -16,7 +20,7 @@ export const Route = createFileRoute("/admin_/finanzas")({
   component: AdminFinance,
 });
 
-type Tab = "resumen" | "facturas" | "conceptos";
+type Tab = "resumen" | "facturas" | "conceptos" | "fiscal";
 
 function AdminFinance() {
   const { user, loading } = useAuth();
@@ -26,14 +30,15 @@ function AdminFinance() {
 
   return (
     <AppShell title="Finanzas" subtitle="Conceptos, facturación y cobros del colegio">
-      <div className="flex gap-1 border-b border-border">
+      <div className="flex gap-1 border-b border-border overflow-x-auto">
         {([
           ["resumen", "Resumen"],
           ["facturas", "Facturas"],
           ["conceptos", "Conceptos de cobro"],
+          ["fiscal", "Configuración fiscal (NCF)"],
         ] as [Tab, string][]).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)}
-            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${tab === k ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+            className={`whitespace-nowrap px-4 py-2 text-sm font-medium border-b-2 -mb-px ${tab === k ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             {l}
           </button>
         ))}
@@ -42,10 +47,12 @@ function AdminFinance() {
         {tab === "resumen" && <SummaryPanel />}
         {tab === "facturas" && <InvoicesPanel />}
         {tab === "conceptos" && <ConceptsPanel />}
+        {tab === "fiscal" && <FiscalPanel />}
       </div>
     </AppShell>
   );
 }
+
 
 function fmt(n: number | string, cur = "DOP") {
   const v = Number(n);
