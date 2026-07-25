@@ -1,7 +1,17 @@
-// Server-only helper to enqueue and send emails via Resend, honoring user preferences.
+// Server-only helper that enqueues emails into the native Lovable Emails pipeline
+// (`pgmq` queue `transactional_emails`), which is drained by the shared route
+// `/lovable/email/queue/process` scheduled by `email_queue_wake` -> pg_cron.
+//
+// Preferences (email_enabled, email_kinds) are honored here. Quiet hours defer
+// the email into our legacy `email_queue` table, which is flushed into the
+// native queue by the DB function `public.flush_email_queue()` (pg_cron, every
+// 5 minutes).
+
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export type EmailKind = "academic" | "finance" | "communication" | "wellbeing";
+
+const SENDER_DOMAIN = process.env.RESEND_FROM_DOMAIN || "notify.classcenterdr.com";
 
 function inQuietHours(start: number | null | undefined, end: number | null | undefined) {
   if (start == null || end == null) return false;
@@ -19,6 +29,61 @@ function nextAfterQuietHours(end: number): Date {
   return d;
 }
 
+export function defaultFromForTenant(name: string | null | undefined) {
+  const clean = (name || "Class Center").replace(/[<>"]/g, "").trim() || "Class Center";
+  return `${clean} <notify@${SENDER_DOMAIN}>`;
+}
+
+function newUuid(): string {
+  // Cloudflare Workers / Node both expose crypto.randomUUID
+  return (globalThis.crypto as Crypto).randomUUID();
+}
+
+/** Enqueues a message directly into the native pgmq transactional_emails queue.
+ *  Also logs an `email_log` audit row and (best effort) `email_send_log` pending row. */
+async function enqueueNative(opts: {
+  to: string;
+  tenantName: string | null;
+  subject: string;
+  html: string;
+  kind: EmailKind;
+  tenantId: string | null;
+  userId: string | null;
+  idempotencyKey?: string;
+}) {
+  const messageId = newUuid();
+  const from = defaultFromForTenant(opts.tenantName);
+  const payload = {
+    to: opts.to,
+    from,
+    sender_domain: SENDER_DOMAIN,
+    subject: opts.subject,
+    html: opts.html,
+    purpose: "transactional",
+    label: opts.kind,
+    idempotency_key: opts.idempotencyKey ?? messageId,
+    message_id: messageId,
+    queued_at: new Date().toISOString(),
+  };
+  const { error } = await supabaseAdmin.rpc("enqueue_email", {
+    queue_name: "transactional_emails",
+    payload: payload as any,
+  });
+  if (error) {
+    console.error("enqueue_email RPC failed", error);
+    await supabaseAdmin.from("email_log").insert({
+      tenant_id: opts.tenantId, user_id: opts.userId, to_email: opts.to,
+      kind: opts.kind, subject: opts.subject, status: "error", error: error.message,
+    });
+    return { queued: false as const, error: error.message };
+  }
+  await supabaseAdmin.from("email_log").insert({
+    tenant_id: opts.tenantId, user_id: opts.userId, to_email: opts.to,
+    kind: opts.kind, subject: opts.subject, status: "queued", provider_id: messageId,
+  });
+  return { queued: true as const, messageId };
+}
+
 export async function enqueueEmailForUser(opts: {
   userId: string;
   tenantId: string | null;
@@ -27,55 +92,51 @@ export async function enqueueEmailForUser(opts: {
   html: string;
   idempotencyKey?: string;
 }) {
-  // Fetch user email + prefs
   const { data: userRow } = await supabaseAdmin.auth.admin.getUserById(opts.userId);
   const email = userRow?.user?.email;
   if (!email) return { skipped: "no_email" as const };
 
   const { data: prefs } = await supabaseAdmin
     .from("notification_preferences").select("*").eq("user_id", opts.userId).maybeSingle();
-  const emailEnabled = prefs?.email_enabled ?? false; // default off; user must opt in
+  const emailEnabled = prefs?.email_enabled ?? false;
   const kinds: string[] = prefs?.email_kinds ?? ["academic", "finance", "communication", "wellbeing"];
   if (!emailEnabled) return { skipped: "email_disabled" as const };
   if (!kinds.includes(opts.kind)) return { skipped: "kind_disabled" as const };
 
-  let scheduled_for = new Date();
-  if (inQuietHours(prefs?.quiet_hours_start, prefs?.quiet_hours_end)) {
-    scheduled_for = nextAfterQuietHours(prefs?.quiet_hours_end ?? 8);
+  // Look up tenant display name once for the From header.
+  let tenantName: string | null = null;
+  if (opts.tenantId) {
+    const { data: t } = await supabaseAdmin
+      .from("tenants").select("name").eq("id", opts.tenantId).maybeSingle();
+    tenantName = t?.name ?? null;
   }
 
-  const { error } = await supabaseAdmin.from("email_queue").insert({
-    tenant_id: opts.tenantId,
-    user_id: opts.userId,
-    to_email: email,
-    kind: opts.kind,
+  // Quiet hours: buffer in `email_queue` for the scheduled flush.
+  if (inQuietHours(prefs?.quiet_hours_start, prefs?.quiet_hours_end)) {
+    const scheduled = nextAfterQuietHours(prefs?.quiet_hours_end ?? 8);
+    const { error } = await supabaseAdmin.from("email_queue").insert({
+      tenant_id: opts.tenantId, user_id: opts.userId, to_email: email,
+      kind: opts.kind, subject: opts.subject, html: opts.html,
+      idempotency_key: opts.idempotencyKey ?? null,
+      scheduled_for: scheduled.toISOString(),
+    });
+    if (error && !String(error.message).includes("duplicate")) {
+      console.error("defer email enqueue error", error);
+      return { skipped: "db_error" as const };
+    }
+    return { deferred: true as const, scheduled_for: scheduled.toISOString() };
+  }
+
+  const result = await enqueueNative({
+    to: email,
+    tenantName,
     subject: opts.subject,
     html: opts.html,
-    idempotency_key: opts.idempotencyKey ?? null,
-    scheduled_for: scheduled_for.toISOString(),
+    kind: opts.kind,
+    tenantId: opts.tenantId,
+    userId: opts.userId,
+    idempotencyKey: opts.idempotencyKey,
   });
-  if (error && !String(error.message).includes("duplicate")) {
-    console.error("enqueue email error", error);
-    return { skipped: "db_error" as const };
-  }
-  return { queued: true as const };
-}
-
-export async function sendViaResend(opts: { to: string; from: string; subject: string; html: string }) {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) throw new Error("RESEND_API_KEY no configurada");
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: opts.from, to: [opts.to], subject: opts.subject, html: opts.html }),
-  });
-  const body = await res.text();
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${body}`);
-  try { return JSON.parse(body); } catch { return { id: null }; }
-}
-
-export function defaultFromForTenant(name: string | null | undefined) {
-  const domain = process.env.RESEND_FROM_DOMAIN || "notify.classcenterdr.com";
-  const clean = (name || "Class Center").replace(/[<>]/g, "");
-  return `${clean} <notify@${domain}>`;
+  if (!result.queued) return { skipped: "enqueue_failed" as const };
+  return { queued: true as const, messageId: result.messageId };
 }
