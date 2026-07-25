@@ -4,8 +4,15 @@ export const Route = createFileRoute("/api/public/email/process")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const secret = request.headers.get("x-cron-secret");
-        if (!secret || secret !== process.env.EMAIL_CRON_SECRET) {
+        const apikey = request.headers.get("apikey") ?? "";
+        const expected = process.env.SUPABASE_PUBLISHABLE_KEY ?? "";
+        const a = Buffer.from(apikey);
+        const b = Buffer.from(expected);
+        if (!expected || a.length !== b.length) {
+          return new Response("unauthorized", { status: 401 });
+        }
+        const { timingSafeEqual } = await import("crypto");
+        if (!timingSafeEqual(a, b)) {
           return new Response("unauthorized", { status: 401 });
         }
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
