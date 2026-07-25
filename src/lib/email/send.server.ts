@@ -57,6 +57,20 @@ function newUuid(): string {
 
 /** Enqueues a message directly into the native pgmq transactional_emails queue.
  *  Also logs an `email_log` audit row and (best effort) `email_send_log` pending row. */
+async function getOrCreateUnsubscribeToken(email: string): Promise<string> {
+  const { data: existing } = await supabaseAdmin
+    .from("email_unsubscribe_tokens")
+    .select("token")
+    .eq("email", email)
+    .maybeSingle();
+  if (existing?.token) return existing.token;
+  const token = newUuid().replace(/-/g, "") + newUuid().replace(/-/g, "");
+  await supabaseAdmin.from("email_unsubscribe_tokens").insert({ email, token });
+  const { data: fresh } = await supabaseAdmin
+    .from("email_unsubscribe_tokens").select("token").eq("email", email).maybeSingle();
+  return fresh?.token ?? token;
+}
+
 async function enqueueNative(opts: {
   to: string;
   tenantName: string | null;
@@ -69,6 +83,7 @@ async function enqueueNative(opts: {
 }) {
   const messageId = newUuid();
   const from = defaultFromForTenant(opts.tenantName);
+  const unsubscribe_token = await getOrCreateUnsubscribeToken(opts.to);
   const payload = {
     to: opts.to,
     from,
@@ -79,6 +94,7 @@ async function enqueueNative(opts: {
     purpose: "transactional",
     label: opts.kind,
     idempotency_key: opts.idempotencyKey ?? messageId,
+    unsubscribe_token,
     message_id: messageId,
     queued_at: new Date().toISOString(),
   };
