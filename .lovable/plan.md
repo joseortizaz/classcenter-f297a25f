@@ -1,146 +1,128 @@
-# Fase 1 (ajustada): NCF/e-CF + Emails transaccionales con Resend
+# Fase 1 — NCF/e-CF y emails transaccionales
 
-Alcance: solo planificación técnica. No se implementa hasta aprobación. Se excluye pasarela de pago.
+## 1) Comprobantes fiscales (NCF/e-CF)
 
----
+### Migración de base de datos
 
-## Entregable 1 — Comprobantes fiscales (NCF/e-CF)
+- **`tenants`** — nuevas columnas fiscales:
+  - `ncf_enabled boolean default false`
+  - `rnc text` (RNC del colegio)
+  - `fiscal_name text` (razón social)
+- **`ncf_sequences`** — nueva tabla, una fila por tipo activo por colegio:
+  - `id`, `tenant_id`
+  - `ncf_type text` (`B01`, `B02`, `B14`, `B15`, `E31`, `E32`, `E44`, `E45`…)
+  - `prefix text` (normalmente igual a `ncf_type`)
+  - `range_from int`, `range_to int`
+  - `next_sequence int` (siguiente número a emitir)
+  - `expires_on date` (vencimiento DGII)
+  - `low_stock_threshold int default 50`
+  - `is_active boolean default true`
+  - `created_at`, `updated_at`
+  - Índice único parcial: un `ncf_type` activo por tenant.
+- **`invoices`** — nuevas columnas:
+  - `ncf text` (nullable, único por tenant cuando no es null)
+  - `ncf_type text`
+  - `ncf_sequence_id uuid references ncf_sequences(id)`
+- **Función atómica** `public.next_ncf(_tenant uuid, _type text) returns table(ncf text, sequence_id uuid, ncf_type text)`:
+  - `SECURITY DEFINER`, `SET search_path = public`.
+  - `SELECT ... FOR UPDATE` sobre la secuencia activa; valida `expires_on >= today`, `next_sequence <= range_to`.
+  - Incrementa `next_sequence`, devuelve NCF formateado (`prefix + zero-pad(seq, 8)` p.ej. `B02` + 8 dígitos).
+  - Lanza `raise exception` con mensajes claros si está agotada/vencida.
+- **RLS y GRANTs**:
+  - `ncf_sequences`: `SELECT/INSERT/UPDATE/DELETE` solo para `admin` del mismo tenant (`has_role(auth.uid(), tenant_id, 'admin')`). `GRANT` a `authenticated` y `service_role`.
+  - `next_ncf`: `GRANT EXECUTE` solo a `service_role` (se llama vía `supabaseAdmin` desde `createInvoice`).
 
-### 1.1 Modelo de datos (migración única)
+### Server functions (nuevas)
 
-Nueva tabla `public.ncf_sequences` (una fila por secuencia activa/histórica de cada tenant):
+- `src/lib/ncf.functions.ts`:
+  - `getFiscalConfig()` — devuelve `ncf_enabled`, `rnc`, `fiscal_name` del tenant actual (admin).
+  - `updateFiscalConfig({ ncf_enabled, rnc, fiscal_name })` — admin.
+  - `listNcfSequences()` — admin, con contadores derivados (`remaining = range_to - next_sequence + 1`, `is_expired`, `is_low`).
+  - `upsertNcfSequence({ id?, ncf_type, prefix, range_from, range_to, next_sequence?, expires_on, low_stock_threshold?, is_active })`.
+  - `deactivateNcfSequence({ id })`.
 
-- `tenant_id uuid` (FK tenants)
-- `ncf_type text` — B01, B02, B14, B15, E31, E32, E34, E45… (validado por CHECK en enum de texto)
-- `prefix text` — normalmente coincide con `ncf_type` (ej. "B02")
-- `range_from int` / `range_to int` — límites autorizados por DGII
-- `next_sequence int` — próximo consecutivo a emitir
-- `expires_on date` — fecha de vencimiento de la autorización
-- `is_active boolean` — solo una activa por (`tenant_id`, `ncf_type`)
-- `alert_threshold int default 50` — cuántos comprobantes restantes disparan alerta
-- `created_at`, `updated_at`
+### Modificaciones a server functions existentes
 
-Índice único parcial: `(tenant_id, ncf_type) WHERE is_active`.
+- `src/lib/finance.functions.ts`:
+  - En `createInvoice`: tras insertar la factura y sus ítems, si `tenants.ncf_enabled = true`, llamar `supabaseAdmin.rpc('next_ncf', { _tenant, _type })` con el tipo elegido (por ahora `B02` por defecto, dejando el `ncf_type` como parámetro opcional en el input schema para futuro). Actualizar la factura con `ncf`, `ncf_type`, `ncf_sequence_id`. Si `next_ncf` falla (agotada/vencida) → rollback lógico: se cancela la factura recién creada y se propaga el error para que el UI lo muestre.
+  - `getInvoice`: incluir campos NCF y datos fiscales del tenant para la vista/PDF.
+  - `listInvoices`: incluir `ncf`.
 
-Extender `public.invoices` con columnas opcionales:
-- `ncf text` (nullable) — el NCF emitido, ej. "B0200000123"
-- `ncf_type text` (nullable)
-- `ncf_sequence_id uuid` (nullable, FK ncf_sequences)
-- índice único parcial `(tenant_id, ncf) WHERE ncf IS NOT NULL`
+### UI
 
-Extender `public.tenants`:
-- `ncf_enabled boolean default false`
-- `rnc text` (RNC del colegio, requerido para facturar con NCF)
-- `fiscal_name text` (razón social si difiere del `name`)
+- `src/routes/admin_.finanzas.tsx`: nueva pestaña **"Configuración fiscal (NCF)"**:
+  - Toggle `ncf_enabled` + campos `rnc`, `fiscal_name`.
+  - Tabla de secuencias con badges: `Activa`, `Bajo stock` (cuando `remaining <= low_stock_threshold`), `Vencida`, `Agotada`.
+  - Formulario para agregar/editar/desactivar secuencia (tipo desde selector con B01/B02/B14/B15/E31/E32/E44/E45).
+  - Columna **NCF** en tablas de facturas.
+- `src/routes/admin_.finanzas.$invoiceId.tsx`: bloque destacado con NCF + botón **Descargar PDF**.
+- `src/lib/invoice-pdf.ts` (nuevo): PDF con jsPDF incluyendo razón social, RNC, NCF, tipo de NCF, ítems, totales, número interno.
 
-GRANTs + RLS: `ncf_sequences` legible/editable solo por `admin` del tenant (via `has_role`) y `service_role`. `authenticated` NO. Trigger `set_updated_at`.
+## 2) Notificaciones por email con Resend
 
-Función SECURITY DEFINER `public.next_ncf(_tenant uuid, _type text)` que, en transacción, incrementa `next_sequence` de la secuencia activa y devuelve el NCF formateado (`prefix || lpad(seq, 8, '0')`). Verifica que `next_sequence <= range_to` y que `expires_on >= today`; si no, lanza excepción con mensaje claro. Ejecutable por `authenticated` (los server fns la llaman bajo RLS del usuario admin), o mejor: solo por `service_role` y se invoca vía `supabaseAdmin` dentro de `createInvoice`.
+### Elección arquitectural
 
-### 1.2 Server functions (`src/lib/finance.functions.ts` y nuevo `src/lib/ncf.functions.ts`)
+Cola en base de datos + cron minuto a minuto, no envío inline en el request. Motivos:
+- Respetar quiet hours difiriendo el envío sin bloquear la operación que lo dispara.
+- Dedupe fuerte por `idempotency_key`.
+- Reintentos automáticos si Resend falla.
+- Encolar es barato dentro de triggers como `setGrade` o `sendMessage`.
 
-Nuevo archivo `ncf.functions.ts`:
-- `listNcfSequences()` — admin, lista todas las secuencias del tenant con consumo (`range_to - next_sequence + 1` restantes) y flag de alerta.
-- `upsertNcfSequence(input)` — admin, valida rango y coherencia (`range_from <= next_sequence <= range_to`).
-- `deactivateNcfSequence({ id })` — admin.
-- `getTenantFiscalConfig()` / `updateTenantFiscalConfig({ ncf_enabled, rnc, fiscal_name })` — admin.
+### Migración de base de datos
 
-Modificar `createInvoice`:
-- Aceptar campo opcional `ncf_type` (si el tenant tiene múltiples tipos activos).
-- Si `tenants.ncf_enabled = true`: cargar `supabaseAdmin` dentro del handler, invocar `next_ncf(tenant_id, chosen_type)`, guardar `ncf`, `ncf_type`, `ncf_sequence_id` junto al `INSERT` de la factura.
-- Si el tenant no tiene NCF habilitado o no hay secuencia activa válida, seguir como hoy sin NCF (no bloquear facturación).
-- `cancelInvoice` NO libera el NCF (comportamiento DGII estándar: se conserva y se marca la factura anulada).
+- **`email_queue`**:
+  - `id`, `tenant_id`, `user_id`, `to_email`, `kind` (`academic|finance|communication|wellbeing`), `subject`, `html`, `idempotency_key text unique`, `not_before timestamptz` (para quiet hours), `attempts int default 0`, `last_error text`, `sent_at timestamptz`, `created_at`.
+- **`email_log`**:
+  - `id`, `tenant_id`, `user_id`, `to_email`, `kind`, `subject`, `provider_id text`, `status` (`sent|failed|skipped_preferences|skipped_suppressed`), `error text`, `created_at`.
+- RLS: `SELECT` para admin del tenant; `service_role` acceso total. `INSERT` solo `service_role` (los triggers usan `supabaseAdmin`).
 
-Extender `getInvoice` para devolver `ncf`, `ncf_type`, `rnc` del tenant y `fiscal_name`.
+### Helpers server-only (`.server.ts`)
 
-### 1.3 UI
+- `src/lib/email/send.server.ts`:
+  - `enqueueEmailForUser({ tenantId, userId, kind, subject, html, idempotencyKey })`:
+    1. Lee `notification_preferences`. Si `email_enabled = false` o `kind ∉ email_kinds` → log `skipped_preferences` y salir.
+    2. Calcula `not_before` respetando `quiet_hours_start/end` (siguiente hora fuera del rango silencioso).
+    3. `INSERT ... ON CONFLICT (idempotency_key) DO NOTHING` en `email_queue`.
+  - `sendViaResend({ to, subject, html, from })` → POST a `https://api.resend.com/emails` con `Authorization: Bearer ${RESEND_API_KEY}`. Devuelve `provider_id` o error.
+  - `processEmailQueue({ limit })` → toma filas con `sent_at is null and not_before <= now()`, envía, actualiza `sent_at` o incrementa `attempts` con backoff (máx 5), y escribe `email_log`.
+- `src/lib/email/templates.server.ts`: plantillas HTML responsivas en español, una por evento; reciben `{ tenant: { name, logo_url, primary_color }, ...data, actionUrl }` y renderizan header con branding + CTA.
+- `src/lib/email/triggers.server.ts`: funciones `enqueueInvoiceEmail`, `enqueuePaymentEmail`, `enqueueGradeEmail`, `enqueueAnnouncementEmails` (fan-out a lista de user_ids), `enqueueMessageEmail`, `enqueueWellbeingEmail`. Toman IDs, cargan datos vía `supabaseAdmin`, arman `templateData` y llaman `enqueueEmailForUser`.
 
-- Nueva pestaña **"Configuración fiscal"** en `src/routes/admin_.finanzas.tsx` (o ruta hija `admin_.finanzas.fiscal.tsx`) con:
-  - Formulario de datos fiscales del tenant (RNC, razón social, toggle "Habilitar NCF").
-  - Tabla de secuencias NCF con acciones (crear, editar, desactivar).
-  - Barra de progreso de consumo y badge de alerta cuando queden ≤ `alert_threshold` o expiración < 30 días.
-- En la lista de facturas y en `admin_.finanzas.$invoiceId.tsx`: mostrar columna/campo **NCF** cuando exista.
-- En `src/lib/report-card-pdf.ts` NO aplica; el PDF relevante es el de factura. Como aún no existe un PDF de factura, se añadirá una función mínima `downloadInvoicePdf` en `src/lib/invoice-pdf.ts` (usando jsPDF ya instalado) que incluya: encabezado con nombre/RNC del tenant, NCF si existe, items, totales y estado. Botón "Descargar PDF" en la vista de detalle de factura.
+### Enganches en server functions existentes
 
-### 1.4 Casos borde / validaciones
+- `createInvoice` / `recordPayment` en `finance.functions.ts`.
+- `setGrade` y `sendMessage` en `academic.functions.ts`.
+- `createMassAnnouncement` en `admin-extras.functions.ts` (fan-out según `audience_roles`).
+- `respondTeacherReferral` en `teacher-referrals.functions.ts` — email genérico "hay una actualización en tu derivación", sin datos clínicos.
 
-- Emisión concurrente: el `UPDATE ... RETURNING` dentro de `next_ncf` es atómico → no se duplican consecutivos.
-- Si `next_sequence` supera `range_to` al intentar emitir: la factura se crea igualmente **sin NCF** y se marca alerta al admin, o se rechaza (decisión: **rechazar** con mensaje "Secuencia NCF agotada; configure una nueva antes de facturar"). Confirmable en revisión.
-- Secuencia vencida: se rechaza con mensaje explícito.
+Todos los triggers van envueltos en `try/catch` con `console.error` para que un fallo en email nunca rompa la operación de negocio.
 
----
+### Cron y endpoint
 
-## Entregable 2 — Emails transaccionales con Resend
+- Ruta pública `src/routes/api/public/email/process.ts`:
+  - `POST`, verifica header `x-cron-secret === EMAIL_CRON_SECRET` (timing-safe).
+  - Llama `processEmailQueue({ limit: 50 })`.
+  - Devuelve `{ processed, sent, failed }`.
+- Programar con `pg_cron` cada minuto usando la URL estable `project--{id}.lovable.app/api/public/email/process` y el secreto guardado en Vault (mismo valor que `EMAIL_CRON_SECRET`).
 
-### 2.1 Infra
+### Secretos requeridos
 
-- Añadir conector Resend vía `standard_connectors--connect` (gateway-backed). Secreto `RESEND_API_KEY` disponible en server runtime.
-- El usuario debe verificar en Resend un dominio propio (ej. `notify.classcenterdr.com`). Mientras tanto se puede probar solo con la cuenta owner.
-- No usar el sistema built-in de Lovable Emails (usuario pidió Resend explícitamente).
+- `RESEND_API_KEY` — el usuario debe añadirlo en Project Settings → Secrets. Sin él, los emails se encolan y se marcan `failed` con mensaje claro.
+- `EMAIL_CRON_SECRET` — generado automáticamente, sincronizado con Vault para pg_cron.
+- Opcional `RESEND_FROM_DOMAIN` para el dominio remitente (default `notify.classcenterdr.com`). El usuario debe verificarlo en Resend (SPF/DKIM).
 
-### 2.2 Helper de envío (`src/lib/email/send.server.ts`)
+## Orden de ejecución
 
-Módulo server-only con:
-- `sendEmail({ to, subject, html, tenantId })` — llama al gateway Resend con `from: "<Tenant Name> <notify@classcenterdr.com>"` derivado del tenant.
-- Antes de enviar consulta `notification_preferences` del destinatario y respeta:
-  - `email_enabled = false` → no envía.
-  - `kind` no incluido en `email_kinds` → no envía.
-  - Quiet hours activas → **encola** (nueva tabla `email_queue` simple: `id, user_id, tenant_id, kind, subject, html, scheduled_for, sent_at, error`) para envío diferido.
-- Idempotencia: parámetro opcional `idempotency_key` (ej. `payment:{id}`), tabla `email_log` con unique key para evitar duplicados.
+1. Migración única: campos fiscales en `tenants`, `ncf_sequences`, columnas NCF en `invoices`, función `next_ncf`, tablas `email_queue`/`email_log`, RLS/GRANTs.
+2. Server functions NCF + integración en `createInvoice`/`getInvoice`.
+3. UI de configuración fiscal y PDF de factura.
+4. Helpers de email + plantillas + triggers en los 6 eventos.
+5. Ruta pública `/api/public/email/process` y programación de `pg_cron`.
+6. Instrucciones al usuario para añadir `RESEND_API_KEY` y verificar dominio en Resend.
 
-### 2.3 Procesamiento de cola
+## Fuera de alcance (Fase 2+)
 
-- Server route `src/routes/api/public/email/process.ts` (POST, protegido por header `x-cron-secret` comparando con `EMAIL_CRON_SECRET` generado con `generate_secret`) que procesa filas de `email_queue` con `scheduled_for <= now()` y `sent_at IS NULL`.
-- Cron via `pg_cron` cada minuto llamando a esa URL estable (`project--<id>.lovable.app/api/public/email/process`).
-
-### 2.4 Plantillas (`src/lib/email/templates/`)
-
-Funciones puras `(data) => { subject, html }` en español, HTML inline-styled sencillo con:
-- Encabezado con logo (`tenants.logo_url`) y nombre del tenant.
-- Cuerpo del mensaje.
-- CTA "Ver en el portal" → deep link a la ruta correspondiente (`/mis-finanzas`, `/mensajes`, `/estudiante/clase/:id`, `/bienestar`, `/dashboard`).
-- Footer con dirección/contacto del tenant y aviso de preferencias.
-
-Plantillas iniciales:
-1. `invoice_issued` — nueva factura (incluye número, NCF si existe, total, vencimiento).
-2. `payment_recorded` — pago confirmado.
-3. `grade_published` — nueva calificación (materia + puntaje, sin comentarios sensibles).
-4. `announcement_new` — nuevo comunicado (título + primer párrafo).
-5. `message_new` — nuevo mensaje interno (remitente + asunto; SIN cuerpo completo, forzar login).
-6. `wellbeing_status_change` — cambio de estado de derivación. **Cuerpo genérico**: "Hay una actualización en tu proceso de bienestar. Ingresa al portal para verla." Sin datos clínicos, sin nombre del estudiante en asunto.
-
-### 2.5 Disparadores
-
-Los triggers SQL existentes (`trg_notify_*`) ya insertan en `notifications` y son SECURITY DEFINER. Para email, dos opciones:
-
-**Opción elegida**: disparar el envío desde los **server functions de alto nivel** que ya invocan la acción (más simple, testeable, sin `pg_net`):
-- `recordPayment` → tras el UPDATE, encolar `payment_recorded` al estudiante y padres vinculados.
-- `createInvoice` → encolar `invoice_issued`.
-- Server fn de calificar (buscar en `academic.functions.ts`) → `grade_published`.
-- Server fn de crear anuncio (`admin_.comunicados`) → `announcement_new` a la audiencia.
-- Server fn de enviar mensaje → `message_new`.
-- Server fn de cambiar estado de derivación en bienestar → `wellbeing_status_change`.
-
-Cada llamada usa `idempotency_key` derivado del ID del evento.
-
-### 2.6 UI
-
-- Extender `src/routes/estudiante_.notificaciones.tsx` (y equivalentes) con enlace "Enviar email de prueba" para que el usuario valide su configuración.
-- En panel admin del colegio: pequeño dashboard "Emails enviados últimos 7 días" leyendo `email_log` (opcional, marcable como stretch).
-
----
-
-## Orden de ejecución sugerido tras aprobación
-
-1. Migración: `tenants` fiscal fields + `ncf_sequences` + `invoices` NCF cols + `email_queue` + `email_log` + función `next_ncf` + RLS/GRANTs.
-2. Server functions NCF y modificación de `createInvoice`.
-3. UI configuración fiscal + visualización de NCF + PDF factura.
-4. Conector Resend + helper `sendEmail` + plantillas.
-5. Cableado en server functions de negocio + ruta de cron + `pg_cron`.
-6. QA manual: crear NCF, emitir factura, verificar recepción de email respetando preferencias/quiet hours.
-
-## Preguntas abiertas (confirmar antes de construir)
-
-1. ¿Tipos de NCF prioritarios para colegios? (Sugerido: **B02** consumidor final y **B01** crédito fiscal; opcional **E31/E32** si ya usan e-CF).
-2. ¿Rechazar facturación cuando la secuencia NCF esté agotada, o permitir crear la factura sin NCF con alerta? (Sugerido: **rechazar**.)
-3. Dominio para `from` de Resend: ¿usamos `notify.classcenterdr.com` global o queremos permitir que cada colegio configure el suyo más adelante? (Sugerido: **global ahora**, per-tenant en fase futura.)
+- Pasarela de pago (explícitamente excluida).
+- Envío real a DGII / e-CF firmado digitalmente (solo asignación y control de secuencias; no firma XML ni transmisión).
+- Notas de crédito / anulación con NCF de referencia.
+- Editor visual de plantillas de email (se dejan hardcoded en `.server.ts`).
