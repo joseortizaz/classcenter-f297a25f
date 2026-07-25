@@ -340,3 +340,167 @@ function InvoicesPanel() {
     </>
   );
 }
+
+// ============== Fiscal (NCF) ==============
+function FiscalPanel() {
+  const qc = useQueryClient();
+  const fnCfg = useServerFn(getTenantFiscalConfig);
+  const fnSaveCfg = useServerFn(updateTenantFiscalConfig);
+  const fnList = useServerFn(listNcfSequences);
+  const fnUpsert = useServerFn(upsertNcfSequence);
+  const fnDeact = useServerFn(deactivateNcfSequence);
+
+  const { data: cfg } = useQuery({ queryKey: ["fiscal-cfg"], queryFn: () => fnCfg() });
+  const { data: seqs = [] } = useQuery({ queryKey: ["ncf-seqs"], queryFn: () => fnList() });
+
+  const [form, setForm] = useState({ ncf_enabled: false, rnc: "", fiscal_name: "" });
+  useEffect(() => {
+    if (cfg) setForm({ ncf_enabled: !!cfg.ncf_enabled, rnc: cfg.rnc ?? "", fiscal_name: cfg.fiscal_name ?? "" });
+  }, [cfg]);
+
+  const saveCfg = useMutation({
+    mutationFn: () => fnSaveCfg({ data: form }),
+    onSuccess: () => { toast.success("Configuración fiscal guardada"); qc.invalidateQueries({ queryKey: ["fiscal-cfg"] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const [seqOpen, setSeqOpen] = useState(false);
+  const [seqForm, setSeqForm] = useState<any>({
+    ncf_type: "B02", prefix: "B02", range_from: 1, range_to: 1000,
+    next_sequence: 1, expires_on: "", is_active: true, alert_threshold: 50,
+  });
+  const saveSeq = useMutation({
+    mutationFn: () => fnUpsert({ data: seqForm }),
+    onSuccess: () => { toast.success("Secuencia guardada"); setSeqOpen(false); qc.invalidateQueries({ queryKey: ["ncf-seqs"] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const deact = useMutation({
+    mutationFn: (id: string) => fnDeact({ data: { id } }),
+    onSuccess: () => { toast.success("Secuencia desactivada"); qc.invalidateQueries({ queryKey: ["ncf-seqs"] }); },
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-lg border border-border bg-card p-4">
+        <h3 className="font-display text-lg">Datos fiscales del colegio</h3>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <label className="text-sm">RNC
+            <input value={form.rnc} onChange={(e) => setForm({ ...form, rnc: e.target.value })}
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2" />
+          </label>
+          <label className="text-sm sm:col-span-2">Razón social (si difiere)
+            <input value={form.fiscal_name} onChange={(e) => setForm({ ...form, fiscal_name: e.target.value })}
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2" />
+          </label>
+        </div>
+        <label className="mt-3 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.ncf_enabled} onChange={(e) => setForm({ ...form, ncf_enabled: e.target.checked })} />
+          Habilitar emisión de NCF en facturas
+        </label>
+        <div className="mt-3 flex justify-end">
+          <button onClick={() => saveCfg.mutate()} disabled={saveCfg.isPending}
+            className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:bg-primary/90">
+            Guardar
+          </button>
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-border bg-card p-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display text-lg">Secuencias NCF autorizadas</h3>
+          <button onClick={() => setSeqOpen(true)} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted">
+            <Plus className="h-4 w-4" /> Nueva secuencia
+          </button>
+        </div>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase text-muted-foreground">
+              <tr><th className="px-2 py-2">Tipo</th><th className="px-2 py-2">Prefijo</th>
+                <th className="px-2 py-2">Rango</th><th className="px-2 py-2">Próxima</th>
+                <th className="px-2 py-2">Restantes</th><th className="px-2 py-2">Vence</th>
+                <th className="px-2 py-2">Estado</th><th className="px-2 py-2"></th></tr>
+            </thead>
+            <tbody>
+              {(seqs as any[]).length === 0 && (
+                <tr><td colSpan={8} className="px-2 py-6 text-center text-muted-foreground">Sin secuencias configuradas.</td></tr>
+              )}
+              {(seqs as any[]).map((s) => (
+                <tr key={s.id} className="border-t border-border">
+                  <td className="px-2 py-2 font-mono">{s.ncf_type}</td>
+                  <td className="px-2 py-2 font-mono">{s.prefix}</td>
+                  <td className="px-2 py-2">{s.range_from} – {s.range_to}</td>
+                  <td className="px-2 py-2 font-mono">{s.next_sequence}</td>
+                  <td className={`px-2 py-2 ${s.low_stock ? "text-amber-600 font-medium" : ""}`}>
+                    {s.remaining}{s.low_stock && <AlertTriangle className="ml-1 inline h-3 w-3" />}
+                  </td>
+                  <td className="px-2 py-2">{s.expires_on ?? "—"}{s.expired && <span className="ml-1 text-red-600">(vencida)</span>}</td>
+                  <td className="px-2 py-2">{s.is_active ? "Activa" : "Inactiva"}</td>
+                  <td className="px-2 py-2 text-right">
+                    {s.is_active && (
+                      <button onClick={() => deact.mutate(s.id)} className="text-xs text-muted-foreground hover:text-destructive">
+                        Desactivar
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {seqOpen && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" onClick={() => setSeqOpen(false)}>
+          <div className="w-full max-w-lg rounded-lg border border-border bg-card p-5" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-display text-lg">Nueva secuencia NCF</h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="text-sm">Tipo NCF
+                <select value={seqForm.ncf_type}
+                  onChange={(e) => setSeqForm({ ...seqForm, ncf_type: e.target.value, prefix: e.target.value })}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2">
+                  {["B01","B02","B03","B04","B11","B14","B15","E31","E32","E34","E45"].map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-sm">Prefijo
+                <input value={seqForm.prefix} onChange={(e) => setSeqForm({ ...seqForm, prefix: e.target.value })}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2" />
+              </label>
+              <label className="text-sm">Desde
+                <input type="number" min={1} value={seqForm.range_from}
+                  onChange={(e) => setSeqForm({ ...seqForm, range_from: Number(e.target.value) })}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2" />
+              </label>
+              <label className="text-sm">Hasta
+                <input type="number" min={1} value={seqForm.range_to}
+                  onChange={(e) => setSeqForm({ ...seqForm, range_to: Number(e.target.value) })}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2" />
+              </label>
+              <label className="text-sm">Próxima a emitir
+                <input type="number" min={1} value={seqForm.next_sequence}
+                  onChange={(e) => setSeqForm({ ...seqForm, next_sequence: Number(e.target.value) })}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2" />
+              </label>
+              <label className="text-sm">Vence
+                <input type="date" value={seqForm.expires_on ?? ""}
+                  onChange={(e) => setSeqForm({ ...seqForm, expires_on: e.target.value })}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2" />
+              </label>
+              <label className="text-sm">Umbral de alerta (restantes)
+                <input type="number" min={1} value={seqForm.alert_threshold}
+                  onChange={(e) => setSeqForm({ ...seqForm, alert_threshold: Number(e.target.value) })}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2" />
+              </label>
+            </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <button onClick={() => setSeqOpen(false)} className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted">Cancelar</button>
+              <button onClick={() => saveSeq.mutate()} disabled={saveSeq.isPending}
+                className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:bg-primary/90">Guardar</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
