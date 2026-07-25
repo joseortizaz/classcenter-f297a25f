@@ -84,11 +84,39 @@ function InvoiceDetail() {
 
   return (
     <AppShell title={`Factura ${inv.number}`} subtitle={`${inv.student_name} · vence ${inv.due_date}`}>
-      <div className="mb-4">
+      <div className="mb-4 flex items-center justify-between">
         <Link to="/admin/finanzas" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Volver a Finanzas
         </Link>
+        <button
+          onClick={async () => {
+            const { downloadInvoicePdf } = await import("@/lib/invoice-pdf");
+            downloadInvoicePdf({
+              tenant: inv.tenant ?? { name: "Colegio" },
+              invoice: {
+                number: inv.number, ncf: inv.ncf, ncf_type: inv.ncf_type,
+                issue_date: inv.issue_date, due_date: inv.due_date,
+                currency: inv.currency, subtotal: Number(inv.subtotal), total: Number(inv.total),
+                paid_amount: Number(inv.paid_amount), status: inv.status, notes: inv.notes,
+              },
+              student_name: inv.student_name,
+              items: inv.items,
+            });
+          }}
+          className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
+        >
+          <FileText className="h-4 w-4" /> Descargar PDF
+        </button>
       </div>
+
+      {inv.ncf && (
+        <div className="mb-4 rounded-md border border-primary/30 bg-primary/5 px-4 py-2 text-sm">
+          <span className="text-muted-foreground">NCF: </span>
+          <span className="font-mono font-semibold">{inv.ncf}</span>
+          {inv.ncf_type && <span className="ml-2 text-xs text-muted-foreground">({inv.ncf_type})</span>}
+        </div>
+      )}
+
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-4">
