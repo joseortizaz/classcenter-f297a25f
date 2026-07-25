@@ -49,7 +49,7 @@ import { Route as ProfesorReferimientosRouteImport } from './routes/profesor_.re
 import { Route as AdminFinanzasInvoiceIdRouteImport } from './routes/admin_.finanzas.$invoiceId'
 import { Route as EstudianteClaseClassIdRouteImport } from './routes/estudiante_.clase.$classId'
 import { Route as ProfesorClaseClassIdRouteImport } from './routes/profesor_.clase.$classId'
-import { Route as ApiPublicCalendarSlugDoticsRouteImport } from './routes/api/public/calendar.$slug[.]ics'
+import { Route as ApiPublicIcalSlugRouteImport } from './routes/api/public/ical.$slug'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -255,12 +255,11 @@ const ProfesorClaseClassIdRoute = ProfesorClaseClassIdRouteImport.update({
   path: '/profesor/clase/$classId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicCalendarSlugDoticsRoute =
-  ApiPublicCalendarSlugDoticsRouteImport.update({
-    id: '/api/public/calendar/$slug.ics',
-    path: '/api/public/calendar/$slug.ics',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const ApiPublicIcalSlugRoute = ApiPublicIcalSlugRouteImport.update({
+  id: '/api/public/ical/$slug',
+  path: '/api/public/ical/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -319,7 +318,7 @@ export interface FileRoutesByFullPath {
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
-  '/api/public/calendar/$slug.ics': typeof ApiPublicCalendarSlugDoticsRoute
+  '/api/public/ical/$slug': typeof ApiPublicIcalSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -365,7 +364,7 @@ export interface FileRoutesByTo {
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
-  '/api/public/calendar/$slug.ics': typeof ApiPublicCalendarSlugDoticsRoute
+  '/api/public/ical/$slug': typeof ApiPublicIcalSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -412,7 +411,7 @@ export interface FileRoutesById {
   '/admin_/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante_/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor_/clase/$classId': typeof ProfesorClaseClassIdRoute
-  '/api/public/calendar/$slug.ics': typeof ApiPublicCalendarSlugDoticsRoute
+  '/api/public/ical/$slug': typeof ApiPublicIcalSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -460,7 +459,7 @@ export interface FileRouteTypes {
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
-    | '/api/public/calendar/$slug.ics'
+    | '/api/public/ical/$slug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -506,7 +505,7 @@ export interface FileRouteTypes {
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
-    | '/api/public/calendar/$slug.ics'
+    | '/api/public/ical/$slug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -552,7 +551,7 @@ export interface FileRouteTypes {
     | '/admin_/finanzas/$invoiceId'
     | '/estudiante_/clase/$classId'
     | '/profesor_/clase/$classId'
-    | '/api/public/calendar/$slug.ics'
+    | '/api/public/ical/$slug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -597,7 +596,7 @@ export interface RootRouteChildren {
   ProfesorReferimientosRoute: typeof ProfesorReferimientosRoute
   EstudianteClaseClassIdRoute: typeof EstudianteClaseClassIdRoute
   ProfesorClaseClassIdRoute: typeof ProfesorClaseClassIdRoute
-  ApiPublicCalendarSlugDoticsRoute: typeof ApiPublicCalendarSlugDoticsRoute
+  ApiPublicIcalSlugRoute: typeof ApiPublicIcalSlugRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -885,11 +884,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfesorClaseClassIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/calendar/$slug.ics': {
-      id: '/api/public/calendar/$slug.ics'
-      path: '/api/public/calendar/$slug.ics'
-      fullPath: '/api/public/calendar/$slug.ics'
-      preLoaderRoute: typeof ApiPublicCalendarSlugDoticsRouteImport
+    '/api/public/ical/$slug': {
+      id: '/api/public/ical/$slug'
+      path: '/api/public/ical/$slug'
+      fullPath: '/api/public/ical/$slug'
+      preLoaderRoute: typeof ApiPublicIcalSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lovable/email/auth/preview': {
@@ -979,7 +978,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfesorReferimientosRoute: ProfesorReferimientosRoute,
   EstudianteClaseClassIdRoute: EstudianteClaseClassIdRoute,
   ProfesorClaseClassIdRoute: ProfesorClaseClassIdRoute,
-  ApiPublicCalendarSlugDoticsRoute: ApiPublicCalendarSlugDoticsRoute,
+  ApiPublicIcalSlugRoute: ApiPublicIcalSlugRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,

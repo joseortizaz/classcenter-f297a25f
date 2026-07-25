@@ -19,7 +19,7 @@ function toIcsDateUtc(d: string, allDay = false): string {
   return dt.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
 }
 
-export const Route = createFileRoute("/api/public/calendar/$slug.ics")({
+export const Route = createFileRoute("/api/public/ical/$slug")({
   server: {
     handlers: {
       GET: async ({ request, params }) => {
