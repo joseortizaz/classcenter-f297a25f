@@ -151,7 +151,7 @@ export const getMyCalendarSubscriptionUrl = createServerFn({ method: "POST" })
     await supabaseAdmin.from("calendar_subscription_tokens").insert({
       user_id: context.userId, tenant_id: tenantId, token_hash,
     });
-    return { url: `/api/public/calendar/${tenant.slug}.ics?token=${token}`, token };
+    return { url: `/api/public/ical/${tenant.slug}?token=${token}`, token };
   });
 
 export const revokeCalendarToken = createServerFn({ method: "POST" })
