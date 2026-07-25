@@ -145,17 +145,27 @@ export const createMassAnnouncement = createServerFn({ method: "POST" })
   .inputValidator((d) => massAnnouncementSchema.parse(d))
   .handler(async ({ data, context }) => {
     const tenantId = await requireAdmin(context);
-    const { error } = await context.supabase.from("announcements").insert({
+    const { data: inserted, error } = await context.supabase.from("announcements").insert({
       tenant_id: tenantId,
       title: data.title,
       body: data.body || null,
       urgency: data.urgency,
       audience_roles: data.audience_roles && data.audience_roles.length ? data.audience_roles : null,
       expires_at: data.expires_at || null,
-    });
+    }).select("id").single();
     if (error) throw new Error(error.message);
+
+    try {
+      const { enqueueAnnouncementEmail } = await import("@/lib/email/triggers.server");
+      await enqueueAnnouncementEmail({
+        announcementId: inserted.id, tenantId, title: data.title, body: data.body ?? "",
+        audienceRoles: (data.audience_roles && data.audience_roles.length ? data.audience_roles : null) as any,
+      });
+    } catch (e) { console.error("enqueueAnnouncementEmail failed", e); }
+
     return { ok: true };
   });
+
 
 export const deleteAnnouncement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

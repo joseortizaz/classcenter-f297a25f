@@ -300,8 +300,27 @@ export const setGrade = createServerFn({ method: "POST" })
       graded_by: context.userId,
     }, { onConflict: "assignment_id,student_id" });
     if (error) throw new Error(error.message);
+
+    try {
+      const { data: a } = await context.supabase
+        .from("assignments").select("title, max_score, class_id").eq("id", data.assignment_id).maybeSingle();
+      let subject_name = "";
+      if (a?.class_id) {
+        const { data: c } = await context.supabase
+          .from("classes").select("subjects(name)").eq("id", a.class_id).maybeSingle();
+        subject_name = (c as any)?.subjects?.name ?? "";
+      }
+      const { enqueueGradeEmail } = await import("@/lib/email/triggers.server");
+      await enqueueGradeEmail({
+        tenantId, studentId: data.student_id, assignmentId: data.assignment_id,
+        subjectName: subject_name, assignmentTitle: a?.title ?? "",
+        score: data.score, maxScore: Number(a?.max_score ?? 100),
+      });
+    } catch (e) { console.error("enqueueGradeEmail failed", e); }
+
     return { ok: true };
   });
+
 
 // ============ Attendance ============
 export const listAttendance = createServerFn({ method: "POST" })
@@ -451,17 +470,27 @@ export const sendMessage = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const tenantId = await getTenantId(context);
     const threadId = data.thread_id ?? crypto.randomUUID();
-    const { error } = await context.supabase.from("messages").insert({
+    const { data: inserted, error } = await context.supabase.from("messages").insert({
       tenant_id: tenantId,
       thread_id: threadId,
       sender_id: context.userId,
       recipient_id: data.recipient_id,
       subject: data.subject || null,
       body: data.body,
-    });
+    }).select("id").single();
     if (error) throw new Error(error.message);
+
+    try {
+      const { enqueueMessageEmail } = await import("@/lib/email/triggers.server");
+      await enqueueMessageEmail({
+        messageId: inserted.id, tenantId, recipientId: data.recipient_id,
+        senderId: context.userId, subject: data.subject || null,
+      });
+    } catch (e) { console.error("enqueueMessageEmail failed", e); }
+
     return { ok: true, thread_id: threadId };
   });
+
 
 export const listDirectory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

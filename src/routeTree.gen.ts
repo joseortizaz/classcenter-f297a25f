@@ -46,6 +46,7 @@ import { Route as AdminAcademicoRouteImport } from './routes/admin_.academico'
 import { Route as ProfesorClaseClassIdRouteImport } from './routes/profesor_.clase.$classId'
 import { Route as EstudianteClaseClassIdRouteImport } from './routes/estudiante_.clase.$classId'
 import { Route as AdminFinanzasInvoiceIdRouteImport } from './routes/admin_.finanzas.$invoiceId'
+import { Route as ApiPublicEmailProcessRouteImport } from './routes/api/public/email/process'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -233,6 +234,11 @@ const AdminFinanzasInvoiceIdRoute = AdminFinanzasInvoiceIdRouteImport.update({
   path: '/$invoiceId',
   getParentRoute: () => AdminFinanzasRoute,
 } as any)
+const ApiPublicEmailProcessRoute = ApiPublicEmailProcessRouteImport.update({
+  id: '/api/public/email/process',
+  path: '/api/public/email/process',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -272,6 +278,7 @@ export interface FileRoutesByFullPath {
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
+  '/api/public/email/process': typeof ApiPublicEmailProcessRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -311,6 +318,7 @@ export interface FileRoutesByTo {
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
+  '/api/public/email/process': typeof ApiPublicEmailProcessRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -351,6 +359,7 @@ export interface FileRoutesById {
   '/admin_/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante_/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor_/clase/$classId': typeof ProfesorClaseClassIdRoute
+  '/api/public/email/process': typeof ApiPublicEmailProcessRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -392,6 +401,7 @@ export interface FileRouteTypes {
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
+    | '/api/public/email/process'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -431,6 +441,7 @@ export interface FileRouteTypes {
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
+    | '/api/public/email/process'
   id:
     | '__root__'
     | '/'
@@ -470,6 +481,7 @@ export interface FileRouteTypes {
     | '/admin_/finanzas/$invoiceId'
     | '/estudiante_/clase/$classId'
     | '/profesor_/clase/$classId'
+    | '/api/public/email/process'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -508,6 +520,7 @@ export interface RootRouteChildren {
   ProfesorReferimientosRoute: typeof ProfesorReferimientosRoute
   EstudianteClaseClassIdRoute: typeof EstudianteClaseClassIdRoute
   ProfesorClaseClassIdRoute: typeof ProfesorClaseClassIdRoute
+  ApiPublicEmailProcessRoute: typeof ApiPublicEmailProcessRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -771,6 +784,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFinanzasInvoiceIdRouteImport
       parentRoute: typeof AdminFinanzasRoute
     }
+    '/api/public/email/process': {
+      id: '/api/public/email/process'
+      path: '/api/public/email/process'
+      fullPath: '/api/public/email/process'
+      preLoaderRoute: typeof ApiPublicEmailProcessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -834,17 +854,8 @@ const rootRouteChildren: RootRouteChildren = {
   ProfesorReferimientosRoute: ProfesorReferimientosRoute,
   EstudianteClaseClassIdRoute: EstudianteClaseClassIdRoute,
   ProfesorClaseClassIdRoute: ProfesorClaseClassIdRoute,
+  ApiPublicEmailProcessRoute: ApiPublicEmailProcessRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

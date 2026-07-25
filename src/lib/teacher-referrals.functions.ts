@@ -104,8 +104,19 @@ export const respondTeacherReferral = createServerFn({ method: "POST" })
       reviewed_at: new Date().toISOString(),
     }).eq("id", data.id);
     if (error) throw new Error(error.message);
+
+    try {
+      const { data: ref } = await context.supabase.from("teacher_referrals")
+        .select("tenant_id, student_id").eq("id", data.id).maybeSingle();
+      if (ref) {
+        const { enqueueWellbeingEmail } = await import("@/lib/email/triggers.server");
+        await enqueueWellbeingEmail({ referralId: data.id, tenantId: ref.tenant_id, studentId: ref.student_id });
+      }
+    } catch (e) { console.error("enqueueWellbeingEmail failed", e); }
+
     return { ok: true };
   });
+
 
 export const listMyClassesWithRoster = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

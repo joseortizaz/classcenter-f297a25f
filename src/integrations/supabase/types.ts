@@ -826,6 +826,109 @@ export type Database = {
           },
         ]
       }
+      email_log: {
+        Row: {
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          provider_id: string | null
+          status: string
+          subject: string
+          tenant_id: string | null
+          to_email: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind: string
+          provider_id?: string | null
+          status: string
+          subject: string
+          tenant_id?: string | null
+          to_email: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          provider_id?: string | null
+          status?: string
+          subject?: string
+          tenant_id?: string | null
+          to_email?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_queue: {
+        Row: {
+          attempts: number
+          created_at: string
+          error: string | null
+          html: string
+          id: string
+          idempotency_key: string | null
+          kind: string
+          scheduled_for: string
+          sent_at: string | null
+          subject: string
+          tenant_id: string | null
+          to_email: string
+          user_id: string | null
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          error?: string | null
+          html: string
+          id?: string
+          idempotency_key?: string | null
+          kind: string
+          scheduled_for?: string
+          sent_at?: string | null
+          subject: string
+          tenant_id?: string | null
+          to_email: string
+          user_id?: string | null
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          error?: string | null
+          html?: string
+          id?: string
+          idempotency_key?: string | null
+          kind?: string
+          scheduled_for?: string
+          sent_at?: string | null
+          subject?: string
+          tenant_id?: string | null
+          to_email?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_queue_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       enrollments: {
         Row: {
           class_id: string
@@ -1072,6 +1175,9 @@ export type Database = {
           due_date: string
           id: string
           issue_date: string
+          ncf: string | null
+          ncf_sequence_id: string | null
+          ncf_type: string | null
           notes: string | null
           number: string
           paid_amount: number
@@ -1089,6 +1195,9 @@ export type Database = {
           due_date: string
           id?: string
           issue_date?: string
+          ncf?: string | null
+          ncf_sequence_id?: string | null
+          ncf_type?: string | null
           notes?: string | null
           number: string
           paid_amount?: number
@@ -1106,6 +1215,9 @@ export type Database = {
           due_date?: string
           id?: string
           issue_date?: string
+          ncf?: string | null
+          ncf_sequence_id?: string | null
+          ncf_type?: string | null
           notes?: string | null
           number?: string
           paid_amount?: number
@@ -1118,6 +1230,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "invoices_ncf_sequence_id_fkey"
+            columns: ["ncf_sequence_id"]
+            isOneToOne: false
+            referencedRelation: "ncf_sequences"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "invoices_period_id_fkey"
             columns: ["period_id"]
@@ -1210,6 +1329,59 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "messages_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ncf_sequences: {
+        Row: {
+          alert_threshold: number
+          created_at: string
+          expires_on: string | null
+          id: string
+          is_active: boolean
+          ncf_type: string
+          next_sequence: number
+          prefix: string
+          range_from: number
+          range_to: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          alert_threshold?: number
+          created_at?: string
+          expires_on?: string | null
+          id?: string
+          is_active?: boolean
+          ncf_type: string
+          next_sequence: number
+          prefix: string
+          range_from: number
+          range_to: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          alert_threshold?: number
+          created_at?: string
+          expires_on?: string | null
+          id?: string
+          is_active?: boolean
+          ncf_type?: string
+          next_sequence?: number
+          prefix?: string
+          range_from?: number
+          range_to?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ncf_sequences_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -2060,12 +2232,15 @@ export type Database = {
           contact_email: string | null
           contact_phone: string | null
           created_at: string
+          fiscal_name: string | null
           hero_image_url: string | null
           id: string
           is_active: boolean
           logo_url: string | null
           name: string
+          ncf_enabled: boolean
           primary_color: string | null
+          rnc: string | null
           slug: string
           tagline: string | null
           updated_at: string
@@ -2077,12 +2252,15 @@ export type Database = {
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string
+          fiscal_name?: string | null
           hero_image_url?: string | null
           id?: string
           is_active?: boolean
           logo_url?: string | null
           name: string
+          ncf_enabled?: boolean
           primary_color?: string | null
+          rnc?: string | null
           slug: string
           tagline?: string | null
           updated_at?: string
@@ -2094,12 +2272,15 @@ export type Database = {
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string
+          fiscal_name?: string | null
           hero_image_url?: string | null
           id?: string
           is_active?: boolean
           logo_url?: string | null
           name?: string
+          ncf_enabled?: boolean
           primary_color?: string | null
+          rnc?: string | null
           slug?: string
           tagline?: string | null
           updated_at?: string
@@ -2572,6 +2753,14 @@ export type Database = {
       is_teacher_of_class: {
         Args: { _class: string; _user: string }
         Returns: boolean
+      }
+      next_ncf: {
+        Args: { _tenant: string; _type: string }
+        Returns: {
+          ncf: string
+          ncf_type: string
+          sequence_id: string
+        }[]
       }
       parent_has_student_in_class: {
         Args: { _class: string; _parent: string }
