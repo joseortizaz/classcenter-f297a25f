@@ -44,6 +44,8 @@ export function SiteFooter() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-primary-foreground/60 sm:flex-row sm:px-6">
           <span>© {new Date().getFullYear()} {tenant?.name ?? "Class Center"}. Todos los derechos reservados.</span>
           <div className="flex items-center gap-4">
+            <Link to="/reportar" className="hover:text-primary-foreground">Buzón anónimo</Link>
+            <Link to="/seguimiento" className="hover:text-primary-foreground">Seguimiento</Link>
             <Link to="/confianza" className="hover:text-primary-foreground">Confianza y privacidad</Link>
             <span>Hecho con Class Center</span>
           </div>
