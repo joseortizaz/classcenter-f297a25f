@@ -498,6 +498,33 @@ export type Database = {
           },
         ]
       }
+      calendar_subscription_tokens: {
+        Row: {
+          created_at: string
+          id: string
+          revoked_at: string | null
+          tenant_id: string
+          token_hash: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          revoked_at?: string | null
+          tenant_id: string
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          revoked_at?: string | null
+          tenant_id?: string
+          token_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       class_materials: {
         Row: {
           attachment_mime: string | null
@@ -1197,6 +1224,77 @@ export type Database = {
           },
         ]
       }
+      institutional_calendar: {
+        Row: {
+          all_day: boolean
+          audience_roles: Database["public"]["Enums"]["app_role"][]
+          category: string
+          color: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          ends_at: string | null
+          grade_levels: string[]
+          id: string
+          is_recurring: boolean
+          location: string | null
+          recurrence_rule: string | null
+          source: string
+          starts_at: string
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          all_day?: boolean
+          audience_roles?: Database["public"]["Enums"]["app_role"][]
+          category?: string
+          color?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          grade_levels?: string[]
+          id?: string
+          is_recurring?: boolean
+          location?: string | null
+          recurrence_rule?: string | null
+          source?: string
+          starts_at: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          all_day?: boolean
+          audience_roles?: Database["public"]["Enums"]["app_role"][]
+          category?: string
+          color?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          grade_levels?: string[]
+          id?: string
+          is_recurring?: boolean
+          location?: string | null
+          recurrence_rule?: string | null
+          source?: string
+          starts_at?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "institutional_calendar_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoice_items: {
         Row: {
           created_at: string
@@ -1803,6 +1901,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rate_limit_hits: {
+        Row: {
+          bucket_start: string
+          hits: number
+          key: string
+        }
+        Insert: {
+          bucket_start: string
+          hits?: number
+          key: string
+        }
+        Update: {
+          bucket_start?: string
+          hits?: number
+          key?: string
+        }
+        Relationships: []
       }
       report_card_templates: {
         Row: {
@@ -2714,6 +2830,178 @@ export type Database = {
           },
         ]
       }
+      wellbeing_report_audit: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_role: string | null
+          created_at: string
+          id: string
+          metadata: Json
+          report_id: string
+          tenant_id: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_role?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          report_id: string
+          tenant_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_role?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          report_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellbeing_report_audit_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "wellbeing_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellbeing_report_messages: {
+        Row: {
+          auth_tag: string
+          ciphertext: string
+          created_at: string
+          direction: string
+          id: string
+          iv: string
+          key_version: number
+          report_id: string
+          sender_user_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          auth_tag: string
+          ciphertext: string
+          created_at?: string
+          direction: string
+          id?: string
+          iv: string
+          key_version?: number
+          report_id: string
+          sender_user_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          auth_tag?: string
+          ciphertext?: string
+          created_at?: string
+          direction?: string
+          id?: string
+          iv?: string
+          key_version?: number
+          report_id?: string
+          sender_user_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellbeing_report_messages_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "wellbeing_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wellbeing_report_messages_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellbeing_reports: {
+        Row: {
+          assigned_to: string | null
+          auth_tag: string
+          case_code_hash: string
+          category: string
+          ciphertext: string
+          closed_at: string | null
+          closure_reason: string | null
+          created_at: string
+          id: string
+          is_anonymous: boolean
+          iv: string
+          key_version: number
+          reporter_role: string | null
+          reporter_user_id: string | null
+          severity: string
+          status: string
+          subject_student_id: string | null
+          subject_type: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          auth_tag: string
+          case_code_hash: string
+          category: string
+          ciphertext: string
+          closed_at?: string | null
+          closure_reason?: string | null
+          created_at?: string
+          id?: string
+          is_anonymous?: boolean
+          iv: string
+          key_version?: number
+          reporter_role?: string | null
+          reporter_user_id?: string | null
+          severity?: string
+          status?: string
+          subject_student_id?: string | null
+          subject_type?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          auth_tag?: string
+          case_code_hash?: string
+          category?: string
+          ciphertext?: string
+          closed_at?: string | null
+          closure_reason?: string | null
+          created_at?: string
+          id?: string
+          is_anonymous?: boolean
+          iv?: string
+          key_version?: number
+          reporter_role?: string | null
+          reporter_user_id?: string | null
+          severity?: string
+          status?: string
+          subject_student_id?: string | null
+          subject_type?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellbeing_reports_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wellbeing_signatures: {
         Row: {
           content_hash: string
@@ -2896,6 +3184,10 @@ export type Database = {
         Args: { _class: string; _parent: string }
         Returns: boolean
       }
+      rate_limit_check: {
+        Args: { _key: string; _max_hits: number; _window_seconds: number }
+        Returns: boolean
+      }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
@@ -2903,6 +3195,10 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      seed_official_holidays_do: {
+        Args: { _tenant: string; _year: number }
+        Returns: number
       }
     }
     Enums: {

@@ -6,7 +6,10 @@ import {
   getAcademicCalendar, createAcademicPeriod, deleteAcademicPeriod,
   createTenantEvent, deleteTenantEvent,
 } from "@/lib/admin-extras.functions";
-import { ArrowLeft, CalendarDays, Plus, Trash2, BookOpen, Megaphone, ClipboardList } from "lucide-react";
+import {
+  listInstitutionalEvents, upsertInstitutionalEvent, deleteInstitutionalEvent, seedDominicanHolidays,
+} from "@/lib/calendar.functions";
+import { ArrowLeft, CalendarDays, Plus, Trash2, BookOpen, Megaphone, ClipboardList, Flag, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin_/calendario")({
@@ -191,9 +194,132 @@ function AdminCalendarPage() {
                 {timeline.length === 0 && <li className="py-6 text-center text-muted-foreground">Sin elementos.</li>}
               </ul>
             </section>
+
+            <InstitutionalSection />
           </>
         )}
       </main>
     </div>
+  );
+}
+
+function InstitutionalSection() {
+  const qc = useQueryClient();
+  const listFn = useServerFn(listInstitutionalEvents);
+  const upsertFn = useServerFn(upsertInstitutionalEvent);
+  const delFn = useServerFn(deleteInstitutionalEvent);
+  const seedFn = useServerFn(seedDominicanHolidays);
+
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["inst-cal"], queryFn: () => listFn(),
+  });
+
+  const mUpsert = useMutation({
+    mutationFn: (d: any) => upsertFn({ data: d }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["inst-cal"] }); toast.success("Guardado"); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const mDel = useMutation({
+    mutationFn: (id: string) => delFn({ data: { id } }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["inst-cal"] }); toast.success("Eliminado"); },
+  });
+  const mSeed = useMutation({
+    mutationFn: (year: number) => seedFn({ data: { year } }),
+    onSuccess: (r) => { qc.invalidateQueries({ queryKey: ["inst-cal"] }); toast.success(`Sembrados ${r.inserted} feriados para ${r.year}`); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const catColor: Record<string, string> = {
+    feriado: "bg-red-100 text-red-700",
+    examen: "bg-purple-100 text-purple-700",
+    reunion: "bg-blue-100 text-blue-700",
+    sin_clases: "bg-orange-100 text-orange-700",
+    actividad: "bg-emerald-100 text-emerald-700",
+    evaluacion_docente: "bg-indigo-100 text-indigo-700",
+    otro: "bg-slate-100 text-slate-700",
+  };
+
+  return (
+    <section className="rounded-lg border border-border bg-card p-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Flag className="h-4 w-4 text-primary" />
+          <h2 className="font-display text-lg">Calendario institucional</h2>
+          <span className="ml-2 text-xs text-muted-foreground">Feriados, exámenes, reuniones, días sin clases</span>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => mSeed.mutate(new Date().getFullYear())}
+            className="inline-flex items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs hover:bg-muted">
+            <Sparkles className="h-3.5 w-3.5" /> Sembrar feriados RD {new Date().getFullYear()}
+          </button>
+          <button onClick={() => mSeed.mutate(new Date().getFullYear() + 1)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs hover:bg-muted">
+            <Sparkles className="h-3.5 w-3.5" /> {new Date().getFullYear() + 1}
+          </button>
+        </div>
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget);
+          mUpsert.mutate({
+            title: fd.get("title"),
+            category: fd.get("category"),
+            starts_at: fd.get("starts_at"),
+            ends_at: fd.get("ends_at") || "",
+            all_day: fd.get("all_day") === "on",
+            location: fd.get("location") || "",
+            description: fd.get("description") || "",
+          });
+          (e.target as HTMLFormElement).reset();
+        }}
+        className="mb-4 grid gap-2 md:grid-cols-6"
+      >
+        <input name="title" placeholder="Título" required className="md:col-span-2 rounded-md border border-input bg-background px-3 py-2 text-sm" />
+        <select name="category" required className="rounded-md border border-input bg-background px-2 py-2 text-sm">
+          <option value="feriado">Feriado</option>
+          <option value="examen">Examen</option>
+          <option value="reunion">Reunión</option>
+          <option value="sin_clases">Sin clases</option>
+          <option value="actividad">Actividad</option>
+          <option value="evaluacion_docente">Evaluación docente</option>
+          <option value="otro">Otro</option>
+        </select>
+        <input type="datetime-local" name="starts_at" required className="rounded-md border border-input bg-background px-2 py-2 text-sm" />
+        <input type="datetime-local" name="ends_at" className="rounded-md border border-input bg-background px-2 py-2 text-sm" />
+        <label className="inline-flex items-center gap-2 text-xs"><input type="checkbox" name="all_day" /> Todo el día</label>
+        <input name="location" placeholder="Lugar" className="md:col-span-3 rounded-md border border-input bg-background px-3 py-2 text-sm" />
+        <input name="description" placeholder="Descripción (opcional)" className="md:col-span-2 rounded-md border border-input bg-background px-3 py-2 text-sm" />
+        <button className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+          <Plus className="inline h-4 w-4 mr-1" /> Agregar
+        </button>
+      </form>
+
+      {isLoading ? <div className="text-sm text-muted-foreground">Cargando…</div> : (
+        <ul className="divide-y divide-border text-sm max-h-96 overflow-y-auto">
+          {data.map((e: any) => (
+            <li key={e.id} className="flex items-center gap-3 py-2">
+              <div className="w-32 shrink-0 text-xs text-muted-foreground">
+                {new Date(e.starts_at).toLocaleDateString("es-DO", { day: "2-digit", month: "short", year: "2-digit" })}
+              </div>
+              <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${catColor[e.category] ?? "bg-muted"}`}>
+                {e.category}
+              </span>
+              <div className="flex-1">
+                <div className="font-medium">{e.title}</div>
+                <div className="text-xs text-muted-foreground">
+                  {e.location || "—"}{e.source === "official_holidays_do" ? " · oficial RD" : ""}
+                </div>
+              </div>
+              <button onClick={() => mDel.mutate(e.id)} className="text-muted-foreground hover:text-destructive">
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </li>
+          ))}
+          {data.length === 0 && <li className="py-6 text-center text-muted-foreground">Sin eventos institucionales.</li>}
+        </ul>
+      )}
+    </section>
   );
 }

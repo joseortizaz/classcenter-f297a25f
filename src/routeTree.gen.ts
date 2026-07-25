@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdmisionesRouteImport } from './routes/admisiones'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BienestarRouteImport } from './routes/bienestar'
+import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as ConfianzaRouteImport } from './routes/confianza'
 import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -24,8 +25,10 @@ import { Route as MisFinanzasRouteImport } from './routes/mis-finanzas'
 import { Route as OfertaAcademicaRouteImport } from './routes/oferta-academica'
 import { Route as PadreRouteImport } from './routes/padre'
 import { Route as ProfesorRouteImport } from './routes/profesor'
+import { Route as ReportarRouteImport } from './routes/reportar'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SecretariaRouteImport } from './routes/secretaria'
+import { Route as SeguimientoRouteImport } from './routes/seguimiento'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminAcademicoRouteImport } from './routes/admin_.academico'
 import { Route as AdminBoletinRouteImport } from './routes/admin_.boletin'
@@ -46,6 +49,7 @@ import { Route as ProfesorReferimientosRouteImport } from './routes/profesor_.re
 import { Route as AdminFinanzasInvoiceIdRouteImport } from './routes/admin_.finanzas.$invoiceId'
 import { Route as EstudianteClaseClassIdRouteImport } from './routes/estudiante_.clase.$classId'
 import { Route as ProfesorClaseClassIdRouteImport } from './routes/profesor_.clase.$classId'
+import { Route as ApiPublicIcalSlugRouteImport } from './routes/api/public/ical.$slug'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -73,6 +77,11 @@ const AuthRoute = AuthRouteImport.update({
 const BienestarRoute = BienestarRouteImport.update({
   id: '/bienestar',
   path: '/bienestar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarioRoute = CalendarioRouteImport.update({
+  id: '/calendario',
+  path: '/calendario',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfianzaRoute = ConfianzaRouteImport.update({
@@ -125,6 +134,11 @@ const ProfesorRoute = ProfesorRouteImport.update({
   path: '/profesor',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReportarRoute = ReportarRouteImport.update({
+  id: '/reportar',
+  path: '/reportar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -133,6 +147,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SecretariaRoute = SecretariaRouteImport.update({
   id: '/secretaria',
   path: '/secretaria',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeguimientoRoute = SeguimientoRouteImport.update({
+  id: '/seguimiento',
+  path: '/seguimiento',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -236,6 +255,11 @@ const ProfesorClaseClassIdRoute = ProfesorClaseClassIdRouteImport.update({
   path: '/profesor/clase/$classId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicIcalSlugRoute = ApiPublicIcalSlugRouteImport.update({
+  id: '/api/public/ical/$slug',
+  path: '/api/public/ical/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -259,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
   '/bienestar': typeof BienestarRouteWithChildren
+  '/calendario': typeof CalendarioRoute
   '/confianza': typeof ConfianzaRoute
   '/contacto': typeof ContactoRoute
   '/dashboard': typeof DashboardRoute
@@ -269,8 +294,10 @@ export interface FileRoutesByFullPath {
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRoute
+  '/reportar': typeof ReportarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/secretaria': typeof SecretariaRoute
+  '/seguimiento': typeof SeguimientoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/academico': typeof AdminAcademicoRoute
   '/admin/boletin': typeof AdminBoletinRoute
@@ -291,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
+  '/api/public/ical/$slug': typeof ApiPublicIcalSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -301,6 +329,7 @@ export interface FileRoutesByTo {
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
   '/bienestar': typeof BienestarRouteWithChildren
+  '/calendario': typeof CalendarioRoute
   '/confianza': typeof ConfianzaRoute
   '/contacto': typeof ContactoRoute
   '/dashboard': typeof DashboardRoute
@@ -311,8 +340,10 @@ export interface FileRoutesByTo {
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRoute
+  '/reportar': typeof ReportarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/secretaria': typeof SecretariaRoute
+  '/seguimiento': typeof SeguimientoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/academico': typeof AdminAcademicoRoute
   '/admin/boletin': typeof AdminBoletinRoute
@@ -333,6 +364,7 @@ export interface FileRoutesByTo {
   '/admin/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor/clase/$classId': typeof ProfesorClaseClassIdRoute
+  '/api/public/ical/$slug': typeof ApiPublicIcalSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -344,6 +376,7 @@ export interface FileRoutesById {
   '/admisiones': typeof AdmisionesRoute
   '/auth': typeof AuthRoute
   '/bienestar': typeof BienestarRouteWithChildren
+  '/calendario': typeof CalendarioRoute
   '/confianza': typeof ConfianzaRoute
   '/contacto': typeof ContactoRoute
   '/dashboard': typeof DashboardRoute
@@ -354,8 +387,10 @@ export interface FileRoutesById {
   '/oferta-academica': typeof OfertaAcademicaRoute
   '/padre': typeof PadreRoute
   '/profesor': typeof ProfesorRoute
+  '/reportar': typeof ReportarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/secretaria': typeof SecretariaRoute
+  '/seguimiento': typeof SeguimientoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin_/academico': typeof AdminAcademicoRoute
   '/admin_/boletin': typeof AdminBoletinRoute
@@ -376,6 +411,7 @@ export interface FileRoutesById {
   '/admin_/finanzas/$invoiceId': typeof AdminFinanzasInvoiceIdRoute
   '/estudiante_/clase/$classId': typeof EstudianteClaseClassIdRoute
   '/profesor_/clase/$classId': typeof ProfesorClaseClassIdRoute
+  '/api/public/ical/$slug': typeof ApiPublicIcalSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -388,6 +424,7 @@ export interface FileRouteTypes {
     | '/admisiones'
     | '/auth'
     | '/bienestar'
+    | '/calendario'
     | '/confianza'
     | '/contacto'
     | '/dashboard'
@@ -398,8 +435,10 @@ export interface FileRouteTypes {
     | '/oferta-academica'
     | '/padre'
     | '/profesor'
+    | '/reportar'
     | '/reset-password'
     | '/secretaria'
+    | '/seguimiento'
     | '/sitemap.xml'
     | '/admin/academico'
     | '/admin/boletin'
@@ -420,6 +459,7 @@ export interface FileRouteTypes {
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
+    | '/api/public/ical/$slug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -430,6 +470,7 @@ export interface FileRouteTypes {
     | '/admisiones'
     | '/auth'
     | '/bienestar'
+    | '/calendario'
     | '/confianza'
     | '/contacto'
     | '/dashboard'
@@ -440,8 +481,10 @@ export interface FileRouteTypes {
     | '/oferta-academica'
     | '/padre'
     | '/profesor'
+    | '/reportar'
     | '/reset-password'
     | '/secretaria'
+    | '/seguimiento'
     | '/sitemap.xml'
     | '/admin/academico'
     | '/admin/boletin'
@@ -462,6 +505,7 @@ export interface FileRouteTypes {
     | '/admin/finanzas/$invoiceId'
     | '/estudiante/clase/$classId'
     | '/profesor/clase/$classId'
+    | '/api/public/ical/$slug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -472,6 +516,7 @@ export interface FileRouteTypes {
     | '/admisiones'
     | '/auth'
     | '/bienestar'
+    | '/calendario'
     | '/confianza'
     | '/contacto'
     | '/dashboard'
@@ -482,8 +527,10 @@ export interface FileRouteTypes {
     | '/oferta-academica'
     | '/padre'
     | '/profesor'
+    | '/reportar'
     | '/reset-password'
     | '/secretaria'
+    | '/seguimiento'
     | '/sitemap.xml'
     | '/admin_/academico'
     | '/admin_/boletin'
@@ -504,6 +551,7 @@ export interface FileRouteTypes {
     | '/admin_/finanzas/$invoiceId'
     | '/estudiante_/clase/$classId'
     | '/profesor_/clase/$classId'
+    | '/api/public/ical/$slug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -515,6 +563,7 @@ export interface RootRouteChildren {
   AdmisionesRoute: typeof AdmisionesRoute
   AuthRoute: typeof AuthRoute
   BienestarRoute: typeof BienestarRouteWithChildren
+  CalendarioRoute: typeof CalendarioRoute
   ConfianzaRoute: typeof ConfianzaRoute
   ContactoRoute: typeof ContactoRoute
   DashboardRoute: typeof DashboardRoute
@@ -525,8 +574,10 @@ export interface RootRouteChildren {
   OfertaAcademicaRoute: typeof OfertaAcademicaRoute
   PadreRoute: typeof PadreRoute
   ProfesorRoute: typeof ProfesorRoute
+  ReportarRoute: typeof ReportarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SecretariaRoute: typeof SecretariaRoute
+  SeguimientoRoute: typeof SeguimientoRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminAcademicoRoute: typeof AdminAcademicoRoute
   AdminBoletinRoute: typeof AdminBoletinRoute
@@ -545,6 +596,7 @@ export interface RootRouteChildren {
   ProfesorReferimientosRoute: typeof ProfesorReferimientosRoute
   EstudianteClaseClassIdRoute: typeof EstudianteClaseClassIdRoute
   ProfesorClaseClassIdRoute: typeof ProfesorClaseClassIdRoute
+  ApiPublicIcalSlugRoute: typeof ApiPublicIcalSlugRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -585,6 +637,13 @@ declare module '@tanstack/react-router' {
       path: '/bienestar'
       fullPath: '/bienestar'
       preLoaderRoute: typeof BienestarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendario': {
+      id: '/calendario'
+      path: '/calendario'
+      fullPath: '/calendario'
+      preLoaderRoute: typeof CalendarioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/confianza': {
@@ -657,6 +716,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfesorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reportar': {
+      id: '/reportar'
+      path: '/reportar'
+      fullPath: '/reportar'
+      preLoaderRoute: typeof ReportarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -669,6 +735,13 @@ declare module '@tanstack/react-router' {
       path: '/secretaria'
       fullPath: '/secretaria'
       preLoaderRoute: typeof SecretariaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seguimiento': {
+      id: '/seguimiento'
+      path: '/seguimiento'
+      fullPath: '/seguimiento'
+      preLoaderRoute: typeof SeguimientoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -811,6 +884,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfesorClaseClassIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ical/$slug': {
+      id: '/api/public/ical/$slug'
+      path: '/api/public/ical/$slug'
+      fullPath: '/api/public/ical/$slug'
+      preLoaderRoute: typeof ApiPublicIcalSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -865,6 +945,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdmisionesRoute: AdmisionesRoute,
   AuthRoute: AuthRoute,
   BienestarRoute: BienestarRouteWithChildren,
+  CalendarioRoute: CalendarioRoute,
   ConfianzaRoute: ConfianzaRoute,
   ContactoRoute: ContactoRoute,
   DashboardRoute: DashboardRoute,
@@ -875,8 +956,10 @@ const rootRouteChildren: RootRouteChildren = {
   OfertaAcademicaRoute: OfertaAcademicaRoute,
   PadreRoute: PadreRoute,
   ProfesorRoute: ProfesorRoute,
+  ReportarRoute: ReportarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SecretariaRoute: SecretariaRoute,
+  SeguimientoRoute: SeguimientoRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminAcademicoRoute: AdminAcademicoRoute,
   AdminBoletinRoute: AdminBoletinRoute,
@@ -895,6 +978,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfesorReferimientosRoute: ProfesorReferimientosRoute,
   EstudianteClaseClassIdRoute: EstudianteClaseClassIdRoute,
   ProfesorClaseClassIdRoute: ProfesorClaseClassIdRoute,
+  ApiPublicIcalSlugRoute: ApiPublicIcalSlugRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
