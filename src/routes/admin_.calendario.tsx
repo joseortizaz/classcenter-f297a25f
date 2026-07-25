@@ -6,7 +6,10 @@ import {
   getAcademicCalendar, createAcademicPeriod, deleteAcademicPeriod,
   createTenantEvent, deleteTenantEvent,
 } from "@/lib/admin-extras.functions";
-import { ArrowLeft, CalendarDays, Plus, Trash2, BookOpen, Megaphone, ClipboardList } from "lucide-react";
+import {
+  listInstitutionalEvents, upsertInstitutionalEvent, deleteInstitutionalEvent, seedDominicanHolidays,
+} from "@/lib/calendar.functions";
+import { ArrowLeft, CalendarDays, Plus, Trash2, BookOpen, Megaphone, ClipboardList, Flag, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin_/calendario")({
