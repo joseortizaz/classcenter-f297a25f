@@ -194,6 +194,8 @@ function AdminCalendarPage() {
                 {timeline.length === 0 && <li className="py-6 text-center text-muted-foreground">Sin elementos.</li>}
               </ul>
             </section>
+
+            <InstitutionalSection />
           </>
         )}
       </main>
