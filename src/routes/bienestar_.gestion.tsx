@@ -693,3 +693,134 @@ function ReferralCard({ r, onSave, saving }: { r: any; onSave: (d: { status: str
     </article>
   );
 }
+
+// ====================== BUZÓN ANÓNIMO ======================
+function InboxPanel() {
+  const qc = useQueryClient();
+  const listFn = useServerFn(listReports);
+  const getFn = useServerFn(getReport);
+  const statusFn = useServerFn(updateReportStatus);
+  const postFn = useServerFn(postStaffMessage);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [reply, setReply] = useState("");
+
+  const { data: reports = [], isLoading } = useQuery({
+    queryKey: ["wb-reports"], queryFn: () => listFn(),
+  });
+  const { data: detail } = useQuery({
+    queryKey: ["wb-report", selectedId], queryFn: () => getFn({ data: { id: selectedId! } }),
+    enabled: !!selectedId,
+  });
+
+  const mStatus = useMutation({
+    mutationFn: (p: any) => statusFn({ data: p }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["wb-reports"] });
+      qc.invalidateQueries({ queryKey: ["wb-report", selectedId] });
+      toast.success("Estado actualizado");
+    },
+  });
+  const mReply = useMutation({
+    mutationFn: (msg: string) => postFn({ data: { report_id: selectedId!, message: msg } }),
+    onSuccess: () => {
+      setReply("");
+      qc.invalidateQueries({ queryKey: ["wb-report", selectedId] });
+      toast.success("Mensaje enviado al reportante");
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const sevColor: Record<string, string> = {
+    baja: "bg-slate-100 text-slate-700",
+    media: "bg-amber-100 text-amber-800",
+    alta: "bg-orange-100 text-orange-800",
+    critica: "bg-rose-100 text-rose-800",
+  };
+
+  return (
+    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className="rounded-lg border border-emerald-900/10 bg-white p-4">
+        <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Reportes recibidos
+        </div>
+        {isLoading ? <div className="text-sm text-muted-foreground">Cargando…</div> :
+          reports.length === 0 ? <div className="text-sm text-muted-foreground py-4">Sin reportes.</div> : (
+          <ul className="divide-y divide-emerald-900/5 max-h-[60vh] overflow-y-auto">
+            {reports.map((r: any) => (
+              <li key={r.id}>
+                <button onClick={() => setSelectedId(r.id)}
+                  className={`w-full text-left px-3 py-2.5 hover:bg-emerald-50/40 ${selectedId === r.id ? "bg-emerald-50" : ""}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-medium">{r.category}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${sevColor[r.severity] ?? "bg-muted"}`}>
+                      {r.severity}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
+                    <span>{r.status}</span>
+                    <span>{new Date(r.created_at).toLocaleDateString("es-DO")}</span>
+                  </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="rounded-lg border border-emerald-900/10 bg-white p-5">
+        {!detail ? (
+          <div className="text-sm text-muted-foreground py-10 text-center">Selecciona un reporte para verlo.</div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div>
+                <div className="text-xs text-muted-foreground">Categoría</div>
+                <div className="font-medium capitalize">{detail.category}</div>
+              </div>
+              <select
+                value={detail.status}
+                onChange={(e) => mStatus.mutate({ id: detail.id, status: e.target.value })}
+                className="rounded-md border border-input bg-background px-2 py-1 text-xs"
+              >
+                <option value="nuevo">Nuevo</option>
+                <option value="en_revision">En revisión</option>
+                <option value="en_intervencion">En intervención</option>
+                <option value="derivado">Derivado</option>
+                <option value="cerrado">Cerrado</option>
+              </select>
+            </div>
+
+            <div className="rounded-md bg-emerald-50/40 border border-emerald-100 p-3">
+              <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Descripción del reportante ({detail.reporter_role})</div>
+              <p className="mt-1 whitespace-pre-wrap text-sm">{detail.narrative}</p>
+            </div>
+
+            <div className="mt-5">
+              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Hilo bidireccional</div>
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {detail.messages.length === 0 && <div className="text-xs text-muted-foreground">Sin mensajes aún.</div>}
+                {detail.messages.map((m: any) => (
+                  <div key={m.id} className={`rounded-md p-2.5 text-sm ${m.direction === "from_staff" ? "bg-emerald-50 border border-emerald-100" : "bg-muted"}`}>
+                    <div className="text-[10px] uppercase text-muted-foreground mb-0.5">
+                      {m.direction === "from_staff" ? "Equipo" : "Reportante anónimo"} · {new Date(m.created_at).toLocaleString("es-DO")}
+                    </div>
+                    <div className="whitespace-pre-wrap">{m.text}</div>
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={(e) => { e.preventDefault(); if (reply.trim()) mReply.mutate(reply.trim()); }} className="mt-3 flex flex-col gap-2">
+                <textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={3} maxLength={3000}
+                  placeholder="Responder al reportante (se cifra)…"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                <button disabled={mReply.isPending || !reply.trim()}
+                  className="self-end rounded-md bg-[#3F7D6B] px-4 py-2 text-sm font-medium text-white hover:bg-[#346759] disabled:opacity-60">
+                  {mReply.isPending ? "Enviando…" : "Enviar"}
+                </button>
+              </form>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
