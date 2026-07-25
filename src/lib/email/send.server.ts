@@ -75,6 +75,7 @@ async function enqueueNative(opts: {
     sender_domain: SENDER_DOMAIN,
     subject: opts.subject,
     html: opts.html,
+    text: htmlToText(opts.html),
     purpose: "transactional",
     label: opts.kind,
     idempotency_key: opts.idempotencyKey ?? messageId,
