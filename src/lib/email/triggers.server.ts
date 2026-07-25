@@ -84,7 +84,8 @@ export async function enqueueAnnouncementEmail(input: {
     userIds = (data ?? []).map((p: any) => p.id);
   } else {
     const { data } = await supabaseAdmin.from("user_roles").select("user_id")
-      .eq("tenant_id", input.tenantId).in("role", input.audienceRoles);
+      .eq("tenant_id", input.tenantId).in("role", input.audienceRoles as any);
+
     userIds = Array.from(new Set((data ?? []).map((r: any) => r.user_id)));
   }
   for (const uid of userIds) {
