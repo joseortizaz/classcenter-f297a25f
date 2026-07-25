@@ -234,23 +234,25 @@ function InvoicesPanel() {
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
             <tr>
-              <th className="px-4 py-3">Número</th><th className="px-4 py-3">Estudiante</th>
+              <th className="px-4 py-3">Número</th><th className="px-4 py-3">NCF</th><th className="px-4 py-3">Estudiante</th>
               <th className="px-4 py-3">Emisión</th><th className="px-4 py-3">Vence</th>
               <th className="px-4 py-3 text-right">Total</th><th className="px-4 py-3 text-right">Pagado</th>
               <th className="px-4 py-3">Estado</th><th className="px-4 py-3"></th>
             </tr>
           </thead>
           <tbody>
-            {isLoading && <tr><td colSpan={8} className="px-4 py-6 text-center text-muted-foreground">Cargando…</td></tr>}
+            {isLoading && <tr><td colSpan={9} className="px-4 py-6 text-center text-muted-foreground">Cargando…</td></tr>}
             {invs.map((i: any) => (
               <tr key={i.id} className="border-t border-border">
                 <td className="px-4 py-3 font-mono text-xs">{i.number}</td>
+                <td className="px-4 py-3 font-mono text-xs">{i.ncf ?? "—"}</td>
                 <td className="px-4 py-3 font-medium">{i.student_name}</td>
                 <td className="px-4 py-3 text-muted-foreground">{i.issue_date}</td>
                 <td className="px-4 py-3 text-muted-foreground">{i.due_date}</td>
                 <td className="px-4 py-3 text-right">{fmt(i.total, i.currency)}</td>
                 <td className="px-4 py-3 text-right">{fmt(i.paid_amount, i.currency)}</td>
                 <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_COLOR[i.status]}`}>{STATUS_LABEL[i.status]}</span></td>
+
                 <td className="px-4 py-3 text-right">
                   <Link to="/admin/finanzas/$invoiceId" params={{ invoiceId: i.id }} className="text-xs text-primary hover:underline">
                     <FileText className="inline h-3.5 w-3.5" /> Ver
