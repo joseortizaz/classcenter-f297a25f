@@ -161,7 +161,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { tenant?: string } => ({
     tenant: typeof search.tenant === "string" ? (search.tenant as string) : undefined,
   }),
   beforeLoad: ({ search }) => ({ tenantSlug: getTenantSlug(search as Record<string, unknown>) }),
